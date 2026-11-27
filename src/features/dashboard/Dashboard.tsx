@@ -3,14 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Copy, Download, Eye, Folder as FolderIcon, FolderInput, FolderPlus, Inbox, LayoutGrid, MoreHorizontal, Pencil,
+  AlertTriangle, CheckCircle2, ClipboardPaste, Copy, Download, Eye, Folder as FolderIcon, FolderInput, FolderPlus, Inbox, LayoutGrid, MoreHorizontal, Pencil,
   Plus, Search, Trash2, Upload,
 } from "lucide-react";
 import { MediaResolverContext, useMediaUrl } from "@/blocks/engine/context";
 import { createCourse } from "@/core/model/factory";
 import { uid } from "@/core/model/ids";
 import { STATUS_LABEL, type CourseStatus, type CourseSummary, type Folder } from "@/core/model/types";
-import { exportCourseJson, importCourseJson } from "@/export/json";
+import { exportCourseJson, importCourseJson, importCourseText, type ImportResult } from "@/export/json";
+import { getBlockDefinition } from "@/blocks/engine/registry";
 import { getStorageInfo } from "@/features/app/AppSetup";
 import { localAssetResolver } from "@/storage/assetResolver";
 import { courseRepository, folderRepository } from "@/storage/repository";
@@ -67,18 +68,33 @@ export function Dashboard() {
   const countIn = (f: FolderFilter) =>
     (courses ?? []).filter((c) => f === "all" || (f === "none" ? !c.folderId : c.folderId === f)).length;
 
-  const onImport = async (file: File | undefined) => {
-    if (!file) return;
+  const [pasting, setPasting] = useState(false);
+  const [imported, setImported] = useState<ImportResult | null>(null);
+
+  const finishImport = async (run: () => Promise<ImportResult>) => {
     try {
-      const c = await importCourseJson(file);
-      toast(`“${c.title}” importado com sucesso`, "success");
+      const result = await run();
+      setImported(result);
       await refresh();
+      return true;
     } catch (e) {
       toast((e as Error).message, "error");
-    } finally {
-      if (importRef.current) importRef.current.value = "";
+      return false;
     }
   };
+
+  const onImport = async (file: File | undefined) => {
+    if (!file) return;
+    await finishImport(() => importCourseJson(file));
+    if (importRef.current) importRef.current.value = "";
+  };
+
+  const importMenu = (trigger: (p: { onClick: (e: React.MouseEvent) => void; "aria-expanded": boolean }) => React.ReactNode) => (
+    <Menu width={230} trigger={trigger} items={[
+      { label: "Arquivo JSON…", icon: <Upload />, onSelect: () => importRef.current?.click() },
+      { label: "Colar JSON…", icon: <ClipboardPaste />, hint: "ex.: saída da IA", onSelect: () => setPasting(true) },
+    ]} />
+  );
 
   const currentFolderName =
     folder === "all" ? "Todos os treinamentos" : folder === "none" ? "Sem pasta" : folders.find((f) => f.id === folder)?.name ?? "Pasta";
@@ -135,7 +151,7 @@ export function Dashboard() {
             </div>
             <div className="ml-auto flex items-center gap-2">
               <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-              <Button variant="ghost" onClick={() => importRef.current?.click()}><Upload size={15} /> <span className="hidden sm:inline">Importar</span></Button>
+              {importMenu((p) => <Button variant="ghost" {...p}><Upload size={15} /> <span className="hidden sm:inline">Importar</span></Button>)}
               <Button variant="primary" onClick={() => setCreating(true)}><Plus size={16} /> Novo treinamento</Button>
             </div>
           </header>
@@ -162,7 +178,7 @@ export function Dashboard() {
             {error && <p className="rounded-xl border border-red-800 bg-red-950/60 p-4 text-sm text-red-200">Não foi possível acessar o armazenamento local: {error}</p>}
 
             {courses && courses.length === 0 ? (
-              <EmptyState onCreate={() => setCreating(true)} onImport={() => importRef.current?.click()} />
+              <EmptyState onCreate={() => setCreating(true)} importMenu={importMenu} />
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                 {courses && folder !== "none" && !query && status === "all" && (
@@ -230,7 +246,74 @@ export function Dashboard() {
       <MoveDialog course={moving} folders={folders} onClose={() => setMoving(null)} onMoved={refresh} />
 
       <FolderDialog state={folderDialog} onClose={() => setFolderDialog(null)} onSaved={refresh} />
+
+      <PasteJsonDialog open={pasting} onClose={() => setPasting(false)}
+        onImport={async (text) => { if (await finishImport(() => importCourseText(text))) setPasting(false); }} />
+
+      <ImportReportDialog result={imported} onClose={() => setImported(null)}
+        onOpen={(id) => { setImported(null); router.push(`/editor?id=${id}`); }} />
     </MediaResolverContext.Provider>
+  );
+}
+
+function PasteJsonDialog({ open, onClose, onImport }: { open: boolean; onClose: () => void; onImport: (text: string) => Promise<void> }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open) { setText(""); setBusy(false); }
+  }, [open]);
+  return (
+    <Dialog open={open} onClose={onClose} width={640} title="Colar JSON do treinamento"
+      description="Cole aqui a resposta do agente de IA (ou um projeto exportado). Cercas de código ``` e texto ao redor do JSON são ignorados.">
+      <Textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
+        placeholder='{ "format": "atelie-course", "formatVersion": 1, "course": { … } }'
+        className="h-72 font-mono text-[12px] leading-relaxed" />
+      <div className="mt-4 flex justify-end gap-2">
+        <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+        <Button variant="primary" disabled={!text.trim() || busy} onClick={async () => { setBusy(true); await onImport(text); setBusy(false); }}>
+          {busy ? "Importando…" : "Importar"}
+        </Button>
+      </div>
+    </Dialog>
+  );
+}
+
+function ImportReportDialog({ result, onClose, onOpen }: { result: ImportResult | null; onClose: () => void; onOpen: (id: string) => void }) {
+  if (!result) return null;
+  const { course, report } = result;
+  const types = Object.entries(report.byType).sort((a, b) => b[1] - a[1]);
+  return (
+    <Dialog open onClose={onClose} width={620} title={`“${course.title}” importado`}
+      description={`${report.modules} ${report.modules === 1 ? "módulo" : "módulos"} · ${report.lessons} ${report.lessons === 1 ? "aula" : "aulas"} · ${report.blocks} ${report.blocks === 1 ? "bloco" : "blocos"}`}>
+      {types.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {types.map(([t, n]) => (
+            <span key={t} className="rounded-full bg-ink-800 px-2.5 py-1 text-[11.5px] text-ink-200">{getBlockDefinition(t)?.name ?? t} · {n}</span>
+          ))}
+        </div>
+      )}
+      {report.issues.length === 0 ? (
+        <p className="flex items-center gap-2 rounded-lg border border-emerald-700/50 bg-emerald-500/10 px-3 py-2.5 text-[13px] text-emerald-200">
+          <CheckCircle2 size={16} /> Nenhum problema encontrado. Revise o conteúdo no editor antes de publicar.
+        </p>
+      ) : (
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-[13px] text-amber-200"><AlertTriangle size={15} /> {report.issues.length} {report.issues.length === 1 ? "ponto para revisar" : "pontos para revisar"} no editor:</p>
+          <ul className="max-h-64 space-y-1.5 overflow-y-auto rounded-lg border border-ink-700 bg-ink-900 p-2.5 scroll-thin">
+            {report.issues.map((i, k) => (
+              <li key={k} className="text-[12.5px] leading-snug">
+                <span className="text-ink-400">{i.where}</span>
+                <span className="block text-ink-100">{i.message}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="ghost" onClick={onClose}>Fechar</Button>
+        <Button variant="primary" onClick={() => onOpen(course.id)}>Abrir no editor</Button>
+      </div>
+    </Dialog>
   );
 }
 
@@ -325,7 +408,10 @@ function CourseCard({ course, folderName, onOpen, onPreview, onDuplicate, onExpo
   );
 }
 
-function EmptyState({ onCreate, onImport }: { onCreate: () => void; onImport: () => void }) {
+function EmptyState({ onCreate, importMenu }: {
+  onCreate: () => void;
+  importMenu: (trigger: (p: { onClick: (e: React.MouseEvent) => void; "aria-expanded": boolean }) => React.ReactNode) => React.ReactNode;
+}) {
   return (
     <div className="mx-auto mt-10 max-w-lg rounded-3xl border border-ink-800 bg-gradient-to-b from-ink-900 to-ink-950 p-10 text-center">
       <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-brand-500/15 text-brand-300"><LayoutGrid size={26} /></div>
@@ -335,7 +421,7 @@ function EmptyState({ onCreate, onImport }: { onCreate: () => void; onImport: ()
       </p>
       <div className="mt-6 flex justify-center gap-2">
         <Button variant="primary" onClick={onCreate}><Plus size={16} /> Novo treinamento</Button>
-        <Button variant="ghost" onClick={onImport}><Upload size={15} /> Importar JSON</Button>
+        {importMenu((p) => <Button variant="ghost" {...p}><Upload size={15} /> Importar</Button>)}
       </div>
     </div>
   );

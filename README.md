@@ -16,6 +16,11 @@ personalizáveis, player responsivo e exportação em HTML independente, SCORM 1
      do outro lado, *Importar*;
    - faça backups em JSON periodicamente.
 
+## Gerar cursos a partir de documentos (IA)
+
+Um agente de IA (por exemplo, na Toqan) pode transformar um Word em curso. Ele devolve um JSON que se importa em
+**Importar → Colar JSON…**. Prompt do agente, contrato do formato e exemplo: [docs/importacao-ia/](docs/importacao-ia/README.md).
+
 ## Publicação no GitHub Pages (uma vez)
 
 O repositório já contém o workflow `.github/workflows/deploy.yml`, que gera e publica o site a cada push na branch `main`.

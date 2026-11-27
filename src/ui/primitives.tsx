@@ -248,8 +248,8 @@ export function Dialog({ open, onClose, title, description, children, width = 44
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        style={{ width, maxWidth: "100%" }}
-        className="rounded-2xl border border-ink-700 bg-ink-850 p-6 shadow-2xl shadow-black/60 animate-pop"
+        style={{ width, maxWidth: "calc(100vw - 32px)", maxHeight: "calc(100vh - 32px)" }}
+        className="overflow-y-auto rounded-2xl border border-ink-700 bg-ink-850 p-6 shadow-2xl shadow-black/60 animate-pop scroll-thin"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h2 className="text-[17px] font-semibold text-white">{title}</h2>

@@ -25,6 +25,30 @@ export function createScene(title: string, outcome: ScenarioScene["outcome"] = "
   return { id: uid("sc"), title, html: "<p>Descreva a situação.</p>", media: null, choices: [], outcome };
 }
 
+/** Verificações estruturais do cenário (painel do editor e relatório de importação). */
+export function scenarioIssues(c: ScenarioContent): string[] {
+  const issues: string[] = [];
+  const ids = new Set(c.scenes.map((s) => s.id));
+  if (!ids.has(c.startSceneId)) issues.push("Defina a cena inicial.");
+  const reachable = new Set<string>();
+  const walk = (id: string) => {
+    if (reachable.has(id) || !ids.has(id)) return;
+    reachable.add(id);
+    c.scenes.find((s) => s.id === id)?.choices.forEach((ch) => walk(ch.target));
+  };
+  walk(c.startSceneId);
+  const orphan = c.scenes.filter((s) => !reachable.has(s.id));
+  if (orphan.length) issues.push(`Cenas sem caminho a partir do início: ${orphan.map((s) => s.title).join(", ")}.`);
+  if (!c.scenes.some((s) => s.choices.length === 0 && reachable.has(s.id))) {
+    const endsByChoice = c.scenes.some((s) => s.choices.some((ch) => ch.target === END || !ids.has(ch.target)));
+    if (!endsByChoice) issues.push("Nenhum caminho leva a um final.");
+  }
+  if (!c.scenes.some((s) => s.choices.length === 0 && s.outcome === "success")) issues.push("Não há desfecho positivo: o aluno nunca pontuará.");
+  return issues;
+}
+
+const OUTCOMES = new Set(["success", "neutral", "failure"]);
+
 export const scenarioBlock: BlockDefinition<ScenarioContent, ScenarioSettings> = {
   type: "scenario",
   version: 1,
@@ -49,6 +73,18 @@ export const scenarioBlock: BlockDefinition<ScenarioContent, ScenarioSettings> =
     };
   },
   scoring: { maxScore: (d) => d.settings.points },
+  // JSON externo: desfecho inválido vira "neutral", destino inexistente encerra o cenário,
+  // e sem cena inicial válida começa pela primeira cena.
+  repair: (d) => {
+    const ids = new Set(d.content.scenes.map((s) => s.id));
+    for (const s of d.content.scenes) {
+      if (!OUTCOMES.has(s.outcome)) s.outcome = "neutral";
+      for (const ch of s.choices) if (!ids.has(ch.target)) ch.target = END;
+    }
+    if (!ids.has(d.content.startSceneId) && d.content.scenes[0]) d.content.startSceneId = d.content.scenes[0].id;
+    return d;
+  },
+  validate: ({ content }) => scenarioIssues(content).map((s) => s.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())),
 };
 
 /* ------------------------------------------------ Etapa com desbloqueio */

@@ -207,6 +207,18 @@ Os commits ao LMS ficam agrupados em 800 ms. Ao sair (`pagehide`/`beforeunload`)
 ## 9. Exportação
 
 - **JSON** (`export/json.ts`): `{ format: "atelie-course", formatVersion, course, assets: {id: {name, mime, data(base64)}} }`. A importação valida o formato, normaliza/migra, gera novos ids de curso e de mídia (nunca sobrescreve) e grava tudo.
+  - **Entrada tolerante** (pensada para JSON gerado por IA; ver [`docs/importacao-ia/`](importacao-ia/README.md)):
+    - Por arquivo ou por **Colar JSON**. `parseProjectText` ignora cercas de código e texto ao redor, e aceita o curso sem o envelope.
+    - `normalizeBlock` (registro) faz o reparo genérico:
+      - gera ids ausentes em itens de lista;
+      - completa os campos de cada item a partir de um modelo "em branco" do item padrão;
+      - aceita listas de textos simples;
+      - aceita campos do bloco fora de `content`;
+      - converte texto puro em parágrafos nos campos HTML.
+    - Depois aplica o reparo específico do tipo, pelo gancho opcional `BlockDefinition.repair` (por exemplo, destinos e desfechos do cenário).
+  - **Relatório de importação** (`core/model/validate.ts`): resume o que entrou e lista os pontos para revisar, usando o gancho `BlockDefinition.validate` de cada tipo, mais mídias pendentes, listas vazias e tipos desconhecidos.
+  - Cursos importados sem `lms.identifier` ganham um identificador SCORM próprio. Assim, cursos gerados por IA não colidem no LMS. Um backup reimportado mantém o identificador original.
+  - Os reparos são idempotentes e também rodam em todo carregamento, sem efeito em dados já válidos.
 - **HTML** (`export/html.ts`): zip com `index.html`, `assets/player.js|css`, `data/course.js` e `media/*`. Os dados vão em `.js` (não `.json`) para funcionar abrindo o `index.html` direto do disco (`file://`). O HTML é serializado com escape seguro para `<script>`.
 - **SCORM 1.2 / 2004** (`export/scorm.ts`): o mesmo pacote HTML com `__EXPORT_TARGET__` SCORM e `imsmanifest.xml` na raiz (ver seção 8). A nota mínima fica em Treinamento → LMS (SCORM).
 - Todo texto rico é sanitizado ao editar **e** ao renderizar (`core/richtext/sanitize.ts`).

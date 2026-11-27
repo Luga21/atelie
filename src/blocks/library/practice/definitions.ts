@@ -35,6 +35,10 @@ export const matchingBlock: BlockDefinition<MatchingContent, MatchingSettings> =
     settings: graded(),
   }),
   scoring: { maxScore: (d) => d.settings.points },
+  validate: ({ content: c }) => [
+    ...(c.pairs.length < 2 ? ["menos de 2 pares para associar"] : []),
+    ...(c.pairs.some((p) => !p.left.trim() || !p.right.trim()) ? ["par com um dos lados vazio"] : []),
+  ],
 };
 
 /** Retorna, para cada par, se a escolha do aluno (leftId → rightId) está correta. */
@@ -69,6 +73,10 @@ export const sortingBlock: BlockDefinition<SortingContent, SortingSettings> = {
     settings: graded(),
   }),
   scoring: { maxScore: (d) => d.settings.points },
+  validate: ({ content: c }) => [
+    ...(c.items.length < 2 ? ["menos de 2 itens para ordenar"] : []),
+    ...(c.items.some((x) => !x.text.trim()) ? ["item sem texto"] : []),
+  ],
 };
 
 /* -------------------------------------------------------- Pergunta aberta */
@@ -91,4 +99,5 @@ export const openQuestionBlock: BlockDefinition<OpenQuestionContent, OpenQuestio
   }),
   // Sem nota: conta apenas como atividade concluída.
   scoring: { maxScore: () => 0 },
+  validate: ({ content: c }) => (c.question.replace(/<[^>]*>/g, "").trim() ? [] : ["pergunta sem enunciado"]),
 };

@@ -50,6 +50,32 @@ const baseSettings = (): ChoiceSettings => ({
 
 const scoring = { maxScore: (d: { settings: ChoiceSettings }) => d.settings.points };
 
+const plain = (html: string) => html.replace(/<[^>]*>/g, "").trim();
+
+function validateChoice(mode: "single" | "multiple" | "truefalse") {
+  return ({ content: c }: { content: ChoiceContent }): string[] => {
+    const issues: string[] = [];
+    const correct = c.options.filter((o) => o.correct).length;
+    if (!plain(c.question)) issues.push("pergunta sem enunciado");
+    if (c.options.length < 2) issues.push("menos de 2 alternativas");
+    if (c.options.some((o) => !o.text.trim())) issues.push("alternativa sem texto");
+    if (correct === 0) issues.push("nenhuma alternativa marcada como correta");
+    if (mode !== "multiple" && correct > 1) issues.push(`${correct} alternativas corretas, mas este tipo aceita só 1`);
+    if (mode === "truefalse" && c.options.length !== 2) issues.push("verdadeiro ou falso deve ter exatamente 2 alternativas");
+    return issues;
+  };
+}
+
+/** V/F gerado de fora costuma vir só com { correct } ou com textos diferentes: padroniza as 2 opções. */
+function repairTrueFalse(d: { content: ChoiceContent; settings: ChoiceSettings }) {
+  const o = d.content.options;
+  if (o.length === 2) {
+    o[0].text ||= "Verdadeiro";
+    o[1].text ||= "Falso";
+  }
+  return d;
+}
+
 export const multipleChoiceBlock: BlockDefinition<ChoiceContent, ChoiceSettings> = {
   type: "multiple-choice",
   version: 1,
@@ -71,6 +97,7 @@ export const multipleChoiceBlock: BlockDefinition<ChoiceContent, ChoiceSettings>
     settings: baseSettings(),
   }),
   scoring,
+  validate: validateChoice("single"),
 };
 
 export const multipleSelectBlock: BlockDefinition<ChoiceContent, ChoiceSettings> = {
@@ -95,6 +122,7 @@ export const multipleSelectBlock: BlockDefinition<ChoiceContent, ChoiceSettings>
     settings: baseSettings(),
   }),
   scoring,
+  validate: validateChoice("multiple"),
 };
 
 export const trueFalseBlock: BlockDefinition<ChoiceContent, ChoiceSettings> = {
@@ -117,6 +145,8 @@ export const trueFalseBlock: BlockDefinition<ChoiceContent, ChoiceSettings> = {
     settings: baseSettings(),
   }),
   scoring,
+  validate: validateChoice("truefalse"),
+  repair: repairTrueFalse,
 };
 
 /** Avalia uma resposta. Função pura, compartilhada por player e testes. */

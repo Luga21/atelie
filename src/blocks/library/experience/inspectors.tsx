@@ -2,31 +2,9 @@
 import { Field, ItemsField, MediaField, moveItem, Section, Segmented, Select, TextField, ToggleField } from "../../editor-ui/fields";
 import type { BlockInspectorProps } from "../../editor-ui/types";
 import {
-  createScene, END, type GateContent, type GateSettings, type PerformanceContent, type PerformanceSettings,
+  createScene, END, scenarioIssues, type GateContent, type GateSettings, type PerformanceContent, type PerformanceSettings,
   type ScenarioContent, type ScenarioSettings,
 } from "./definitions";
-
-/** Verificações estruturais do cenário, exibidas como avisos ao autor. */
-export function scenarioIssues(c: ScenarioContent): string[] {
-  const issues: string[] = [];
-  const ids = new Set(c.scenes.map((s) => s.id));
-  if (!ids.has(c.startSceneId)) issues.push("Defina a cena inicial.");
-  const reachable = new Set<string>();
-  const walk = (id: string) => {
-    if (reachable.has(id) || !ids.has(id)) return;
-    reachable.add(id);
-    c.scenes.find((s) => s.id === id)?.choices.forEach((ch) => walk(ch.target));
-  };
-  walk(c.startSceneId);
-  const orphan = c.scenes.filter((s) => !reachable.has(s.id));
-  if (orphan.length) issues.push(`Cenas sem caminho a partir do início: ${orphan.map((s) => s.title).join(", ")}.`);
-  if (!c.scenes.some((s) => s.choices.length === 0 && reachable.has(s.id))) {
-    const endsByChoice = c.scenes.some((s) => s.choices.some((ch) => ch.target === END || !ids.has(ch.target)));
-    if (!endsByChoice) issues.push("Nenhum caminho leva a um final.");
-  }
-  if (!c.scenes.some((s) => s.choices.length === 0 && s.outcome === "success")) issues.push("Não há desfecho positivo: o aluno nunca pontuará.");
-  return issues;
-}
 
 export function ScenarioInspector({ block, update }: BlockInspectorProps<ScenarioContent, ScenarioSettings>) {
   const c = block.content;

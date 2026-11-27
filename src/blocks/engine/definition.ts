@@ -43,6 +43,13 @@ export interface BlockDefinition<C = any, S = any> {
    * `maxScore` 0 = atividade sem nota (ex.: pergunta aberta), contada apenas como concluída.
    */
   scoring?: { maxScore(data: BlockData<C, S>): number };
+  /**
+   * Corrige dados incompletos vindos de fora (ex.: JSON gerado por IA), depois que os padrões
+   * foram aplicados. Deve ser idempotente: roda também a cada carregamento.
+   */
+  repair?(data: BlockData<C, S>): BlockData<C, S>;
+  /** Problemas de conteúdo que o autor deve revisar (exibidos no relatório de importação). */
+  validate?(data: BlockData<C, S>): string[];
 }
 
 export const DEFAULT_BLOCK_STYLE: BlockStyle = { background: "none", padding: "m", width: "normal" };
