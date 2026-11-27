@@ -15,6 +15,8 @@ export type FontId =
   | "merriweather"
   | "playfair"
   | "source-serif"
+  | "roboto"
+  | "iquost"
   | "system";
 
 export interface ThemeColors {

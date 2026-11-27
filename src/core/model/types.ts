@@ -33,6 +33,13 @@ export interface LmsSettings {
   identifier: string;
 }
 
+/** Experiência gamificada do aluno (celebrações com o Allen, nozes e sons, na identidade Saipos). */
+export interface GamificationSettings {
+  enabled: boolean;
+  /** Sons ligados por padrão (o aluno pode desligar no player). */
+  sound: boolean;
+}
+
 export interface Course {
   schemaVersion: number;
   id: ID;
@@ -41,6 +48,7 @@ export interface Course {
   cover: CoverSettings;
   theme: Theme;
   lms: LmsSettings;
+  gamification: GamificationSettings;
   modules: Module[];
   status: CourseStatus;
   folderId: ID | null;

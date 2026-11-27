@@ -15,6 +15,9 @@ import { flatLessons, moduleLabel } from "@/core/model/operations";
 import type { Course } from "@/core/model/types";
 import { ThemeScope } from "@/core/theme/ThemeScope";
 import { emptyProgress, type CourseOutcome, type ProgressAdapter, type ProgressState } from "./progress";
+import { CourseCelebration } from "./gamification/CourseCelebration";
+import { GamificationContext, NutsCounter, SoundToggle, useGamificationController } from "./gamification/Gamification";
+import { computeNuts, NUTS, nutsForActivity } from "./gamification/nuts";
 
 /** Blocos que o aluno responde (possuem `scoring`), na ordem de apresentação. */
 const isActivity = (type: string) => !!getBlockDefinition(type)?.scoring;
@@ -55,6 +58,13 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
   );
   const [navOpen, setNavOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Estado mais recente fora do ciclo de render: os eventos de gamificação são disparados fora dos
+  // updaters do setState (que o React pode executar duas vezes em modo estrito).
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const celebratedLessons = useRef(new Set<string>());
+  const gx = useGamificationController(course.gamification);
+  const nuts = useMemo(() => computeNuts(course, state), [course, state]);
 
   const commit = useCallback(
     (fn: (s: ProgressState) => ProgressState) => {
@@ -71,9 +81,16 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
   const reporter = useMemo<ActivityReporter>(
     () => ({
       get: (id) => state.activities[id],
-      report: (id, result: ActivityResult) => commit((s) => ({ ...s, activities: { ...s.activities, [id]: result } })),
+      report: (id, result: ActivityResult) => {
+        const before = stateRef.current.activities[id];
+        commit((s) => ({ ...s, activities: { ...s.activities, [id]: result } }));
+        // A. Acerto: só atividades com nota, e só na primeira vez que passam.
+        if (result.passed && !before?.passed && result.maxScore > 0) {
+          gx.api.celebrate({ kind: "correct", blockId: id, nuts: nutsForActivity(result) });
+        }
+      },
     }),
-    [state.activities, commit],
+    [state.activities, commit, gx.api],
   );
 
   const go = useCallback(
@@ -87,14 +104,36 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
   );
 
   const markComplete = useCallback(
-    (lessonId: string) =>
+    (lessonId: string) => {
+      const before = stateRef.current.completedLessons;
       commit((s) => {
         if (s.completedLessons.includes(lessonId)) return s;
         const completedLessons = [...s.completedLessons, lessonId];
         const all = lessons.every(({ lesson }) => completedLessons.includes(lesson.id));
         return { ...s, completedLessons, completedAt: all ? Date.now() : s.completedAt };
-      }),
-    [commit, lessons],
+      });
+
+      // B/C. Celebração de etapa ou de módulo (uma única vez por aula).
+      if (before.includes(lessonId) || celebratedLessons.current.has(lessonId)) return;
+      celebratedLessons.current.add(lessonId);
+      const after = [...before, lessonId];
+      const total = lessons.length;
+      if (total === 0 || lessons.every(({ lesson }) => after.includes(lesson.id))) return; // D fica para a tela final
+      const moduleIndex = course.modules.findIndex((m) => m.lessons.some((l) => l.id === lessonId));
+      const mod = course.modules[moduleIndex];
+      if (mod && mod.lessons.every((l) => after.includes(l.id))) {
+        gx.api.celebrate({ kind: "module", moduleTitle: mod.title, moduleNumber: moduleIndex + 1, nuts: NUTS.module + NUTS.lesson });
+      } else {
+        const done = (list: string[]) => lessons.filter(({ lesson }) => list.includes(lesson.id)).length;
+        gx.api.celebrate({
+          kind: "lesson",
+          nuts: NUTS.lesson,
+          fromPct: Math.round((done(before) / total) * 100),
+          toPct: Math.round((done(after) / total) * 100),
+        });
+      }
+    },
+    [commit, lessons, course.modules, gx.api],
   );
 
   const doneCount = lessons.filter(({ lesson }) => state.completedLessons.includes(lesson.id)).length;
@@ -129,11 +168,23 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
     </div>
   );
 
+  const restart = () => {
+    progress.reset?.();
+    const fresh = emptyProgress();
+    progress.save(fresh);
+    setState(fresh);
+    celebratedLessons.current.clear();
+    go({ kind: "cover" });
+  };
+  const review = () => lessons[0] && go({ kind: "lesson", id: lessons[0].lesson.id });
+
   return (
     <MediaResolverContext.Provider value={resolver}>
       <ActivityReporterContext.Provider value={reporter}>
+       <GamificationContext.Provider value={gx.api}>
         <ThemeScope theme={course.theme}>
           <div ref={rootRef} className={`cp ${embedded ? "is-embedded" : ""} ${navOpen ? "nav-open" : ""}`}>
+            {gx.layer}
             {view.kind === "cover" ? (
               <Cover course={course} state={state} lessonsTotal={lessons.length} onStart={(id) => go({ kind: "lesson", id })} />
             ) : (
@@ -147,6 +198,8 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
                   </button>
                   <span className="cp-topbar-title">{course.title}</span>
+                  {gx.api.enabled && <NutsCounter value={nuts} />}
+                  <SoundToggle />
                   {progressEl}
                   {nav === "top" && navOpen && <div className="cp-topnav-menu">{outline}</div>}
                 </header>
@@ -168,14 +221,10 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
                       <LessonPage key={view.id} course={course} lessonId={view.id} lessons={lessons} onNavigate={go} onComplete={markComplete}
                         unlockedGates={state.unlockedGates}
                         onUnlock={(id) => commit((s) => (s.unlockedGates.includes(id) ? s : { ...s, unlockedGates: [...s.unlockedGates, id] }))} />
+                    ) : gx.api.enabled ? (
+                      <CourseCelebration course={course} state={state} outcome={computeOutcome(course, state)} nuts={nuts} onRestart={restart} onReview={review} />
                     ) : (
-                      <Completion course={course} state={state} onRestart={() => {
-                        progress.reset?.();
-                        const fresh = emptyProgress();
-                        progress.save(fresh);
-                        setState(fresh);
-                        go({ kind: "cover" });
-                      }} onReview={() => lessons[0] && go({ kind: "lesson", id: lessons[0].lesson.id })} />
+                      <Completion course={course} state={state} onRestart={restart} onReview={review} />
                     )}
                   </main>
                 </div>
@@ -183,6 +232,7 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
             )}
           </div>
         </ThemeScope>
+       </GamificationContext.Provider>
       </ActivityReporterContext.Provider>
     </MediaResolverContext.Provider>
   );
@@ -284,15 +334,24 @@ function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, unlocke
     };
   }, [blocks, course, unlockedGates, onUnlock]);
 
-  // A aula é concluída quando o aluno chega ao fim do conteúdo (com todas as etapas liberadas).
+  // A aula é concluída quando o aluno chega ao fim do conteúdo (com todas as etapas liberadas),
+  // depois de um tempo mínimo na aula — evita "concluir" aulas curtas no instante em que abrem.
+  // Avançar pelo botão "Próxima" também conclui a aula.
+  const MIN_READ_MS = 2500;
   useEffect(() => {
     const el = endRef.current;
     if (!el || locked || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) onComplete(lessonId);
-    });
-    io.observe(el);
-    return () => io.disconnect();
+    let io: IntersectionObserver | null = null;
+    const t = setTimeout(() => {
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) onComplete(lessonId);
+      });
+      io.observe(el);
+    }, MIN_READ_MS);
+    return () => {
+      clearTimeout(t);
+      io?.disconnect();
+    };
   }, [lessonId, onComplete, locked]);
 
   if (!entry) return <p className="cp-lesson-empty">Aula não encontrada.</p>;
@@ -312,7 +371,7 @@ function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, unlocke
       </header>
       {entry.lesson.blocks.length === 0 && <p className="cp-lesson-empty">Esta aula ainda não possui conteúdo.</p>}
       {visible.map((b, i) => (
-        <div key={b.id} data-after-gate={i > 0 && visible[i - 1].type === "gate" ? visible[i - 1].id : undefined}>
+        <div key={b.id} data-block-id={b.id} data-after-gate={i > 0 && visible[i - 1].type === "gate" ? visible[i - 1].id : undefined}>
           <BlockRenderer block={b} mode="view" />
         </div>
       ))}

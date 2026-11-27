@@ -53,6 +53,7 @@ Acesse http://localhost:3000.
 | `npm run preview:pages` | Serve `out/` em http://localhost:4173/atelie/, como o GitHub Pages |
 | `npm run typecheck` | Verificação de tipos |
 | `npm run icons` | Regenera os ícones do app a partir do logo |
+| `npm run brand` | Regenera o módulo de assets Saipos a partir de `src/brand/saipos/assets/*.svg` |
 
 ## Documentação
 

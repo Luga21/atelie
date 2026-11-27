@@ -34,6 +34,17 @@ export function CoursePanel() {
           <ToggleField label="Exibir sumário na capa" checked={course.cover.showOutline} onChange={(v) => st.apply((d) => { d.cover.showOutline = v; })} />
           <p className="text-[11px] text-ink-500">O estilo visual da capa é definido em Tema → Layout.</p>
         </Section>
+        <Section title="Experiência do aluno">
+          <ToggleField label="Celebrações Saipos" hint="Allen, nozes, confetes e sons nos acertos e conclusões"
+            checked={course.gamification.enabled} onChange={(v) => st.apply((d) => { d.gamification.enabled = v; })} />
+          {course.gamification.enabled && (
+            <ToggleField label="Sons ligados por padrão" hint="O aluno pode desligar no player"
+              checked={course.gamification.sound} onChange={(v) => st.apply((d) => { d.gamification.sound = v; })} />
+          )}
+          <p className="text-[11px] leading-relaxed text-ink-500">
+            Para o conteúdo seguir a identidade Saipos, escolha o tema pronto <b className="text-ink-300">Saipos</b> em Tema.
+          </p>
+        </Section>
         <Section title="LMS (SCORM)">
           <Field label={`Nota mínima para aprovação · ${course.lms.passingScore}%`}
             hint={graded ? "Aplicada às atividades com nota do treinamento inteiro" : "Sem atividades com nota: o LMS registrará apenas a conclusão"}>

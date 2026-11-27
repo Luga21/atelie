@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamificação Saipos — protótipo de direção visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* ============================================================ Tokens Saipos (Brandbook 2026) */
+:root {
+  --mirtilo: #280E5A; --curacao: #286EFF; --vanilla: #F0EBE2;
+  --acafrao: #FFB81C; --avela: #DC6B2F; --tangerina: #FF4B1E; --marsala: #5A190F; --chantilly: #FAF5EB;
+  /* Iquost ainda não disponível: Roboto como provisório (ver aviso na página). */
+  --f-title: "Iquost", "Roboto", system-ui, sans-serif;
+  --f-text: "Roboto", system-ui, sans-serif;
+  --assets: "../../src/brand/saipos/assets/";
+  --r: 22px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--f-text); color: var(--mirtilo); background: var(--vanilla); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .t { font-family: var(--f-title); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+/* Contêiner da marca: cartão com aba em pílula encaixada (Brandbook p.18–30) */
+.brand-box { position: relative; border: 1.5px solid currentColor; border-radius: var(--r); padding: 28px 24px 24px; margin-top: 18px; }
+.brand-box > .tab { position: absolute; top: -15px; left: 20px; background: var(--c, var(--mirtilo)); color: var(--on, var(--chantilly)); font: 500 12px/1 var(--f-text); padding: 8px 14px; border-radius: 999px; box-shadow: 0 0 0 6px var(--vanilla); }
+
+/* Ilustrações: <img> preserva o original; .mono recolore silhuetas de cor única via máscara (como o Brandbook p.30) */
+.ill { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mono { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+/* Sem padding %: ele seria calculado sobre a largura do PAI, não do medalhão. */
+.medal { border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--chantilly); box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+.medal > * { width: 60%; height: 60%; }
+
+/* ============================================================ Cabeçalho */
+header.top { background: var(--mirtilo); color: var(--chantilly); }
+header.top .wrap { display: flex; align-items: center; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+header.top .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acafrao); }
+header.top h1 { font-size: 22px; }
+.toggles { margin-left: auto; display: flex; gap: 8px; }
+.toggle { background: transparent; color: var(--chantilly); border: 1.5px solid rgb(250 245 235 / .35); border-radius: 999px; padding: 8px 14px; font-size: 13px; }
+.toggle[aria-pressed="true"] { background: var(--curacao); border-color: var(--curacao); }
+.hero { background: var(--mirtilo); color: var(--chantilly); padding: 8px 0 44px; position: relative; overflow: hidden; }
+.hero h2 { font-size: clamp(30px, 5vw, 52px); line-height: 1.05; max-width: 16ch; color: var(--chantilly); }
+.hero h2 em { font-style: normal; color: var(--curacao); }
+.hero p { margin-top: 14px; max-width: 60ch; line-height: 1.55; color: rgb(250 245 235 / .8); }
+.hero .loop { position: absolute; right: -40px; bottom: -30px; width: 420px; opacity: .9; }
+.notice { margin-top: 18px; display: inline-flex; gap: 10px; align-items: center; background: rgb(255 184 28 / .14); color: var(--acafrao); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+
+section { padding: 34px 0 10px; }
+section > .wrap > h2 { font-size: 28px; }
+section > .wrap > .lead { margin-top: 6px; color: #4b3d6e; max-width: 70ch; line-height: 1.55; }
+
+/* ============================================================ Sistema visual */
+.grid-sys { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; }
+@media (max-width: 860px) { .grid-sys { grid-template-columns: 1fr; } }
+.palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw { border-radius: 14px; padding: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px; }
+.sw b { font: 500 14px var(--f-title); }
+.sw small { opacity: .85; }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.role { background: var(--chantilly); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.role .pic { height: 64px; }
+.role b { font: 500 14px var(--f-title); }
+.role span { font-size: 12px; color: #5d5175; line-height: 1.4; }
+
+/* ============================================================ Momentos */
+.moments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+@media (max-width: 900px) { .moments { grid-template-columns: 1fr; } }
+.stage { background: var(--chantilly); border-radius: 18px; min-height: 330px; position: relative; overflow: hidden; padding: 22px; }
+.moment-head { display: flex; align-items: baseline; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
+.moment-head h3 { font-size: 20px; }
+.play { background: var(--mirtilo); color: var(--chantilly); border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 500; font-size: 13px; transition: transform .15s; }
+.play:hover { transform: translateY(-1px); }
+.play:active { transform: translateY(1px); }
+.spec { margin-top: 12px; font-size: 13px; color: #5d5175; line-height: 1.5; }
+.spec b { color: var(--mirtilo); }
+
+/* A. Acerto */
+#stage-a { padding-bottom: 96px; }
+.quiz { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 1px 0 rgb(40 14 90 / .06); }
+.quiz .q { font: 500 17px/1.35 var(--f-title); margin-bottom: 12px; }
+.opt { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 1.5px solid #e6e0d6; border-radius: 14px; padding: 12px 14px; margin-top: 8px; color: var(--mirtilo); transition: border-color .2s, background .2s, transform .15s; position: relative; }
+.opt:hover { border-color: #b9addb; }
+.opt .mark { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #d5cdec; flex: none; display: grid; place-items: center; transition: all .25s; }
+.opt.is-right { border-color: var(--curacao); background: rgb(40 110 255 / .07); }
+.opt.is-right .mark { background: var(--curacao); border-color: var(--curacao); }
+.opt.is-wrong { border-color: var(--tangerina); background: rgb(255 75 30 / .06); animation: nudge .35s; }
+.opt.is-wrong .mark { border-color: var(--tangerina); }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.check path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+.is-right .check path { animation: draw .35s .05s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; background: var(--mirtilo); color: var(--chantilly); border-radius: 16px; padding: 10px 14px 10px 10px; transform: translateY(130%); transition: transform .45s cubic-bezier(.2,.9,.25,1.2); }
+.toast.show { transform: none; }
+.toast.wrong { background: #fff; color: var(--mirtilo); border: 1.5px solid var(--tangerina); }
+.allen-mini { width: 46px; height: 46px; border-radius: 50%; background: var(--acafrao); display: grid; place-items: center; flex: none; overflow: hidden; }
+.allen-mini img { width: 86%; transform: translateY(6%); }
+.toast.show .allen-mini { animation: pop .5s .1s cubic-bezier(.2,.9,.3,1.5) both; }
+@keyframes pop { from { transform: scale(.3) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast .msg b { font: 500 16px var(--f-title); display: block; }
+.toast .msg span { font-size: 13px; opacity: .8; }
+.nuts { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: rgb(255 184 28 / .16); color: var(--acafrao); font-weight: 700; border-radius: 999px; padding: 6px 10px 6px 8px; font-size: 13px; }
+.nuts i { width: 16px; height: 18px; display: block; }
+
+/* B. Atividade */
+.lesson { background: #fff; border-radius: 16px; padding: 18px; }
+.lesson .row { display: flex; align-items: center; gap: 10px; }
+.lesson .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #7b6f95; }
+.counter { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--mirtilo); background: var(--vanilla); border-radius: 999px; padding: 6px 12px 6px 9px; }
+.counter i { width: 16px; height: 18px; display: block; color: var(--curacao); }
+.counter.bump { animation: bump .45s; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+.track { position: relative; height: 12px; border-radius: 999px; background: var(--vanilla); margin: 34px 0 10px; }
+.fill { position: absolute; inset: 0 auto 0 0; width: var(--p, 40%); background: var(--curacao); border-radius: inherit; transition: width .9s cubic-bezier(.3,.8,.3,1); }
+.bike { position: absolute; bottom: 12px; left: var(--p, 40%); width: 64px; height: 28px; transform: translateX(-70%); transition: left .9s cubic-bezier(.3,.8,.3,1); }
+.steps { display: flex; justify-content: space-between; font-size: 12px; color: #7b6f95; }
+.done-card { margin-top: 18px; display: flex; gap: 14px; align-items: center; border-radius: 16px; background: var(--mirtilo); color: var(--chantilly); padding: 14px 16px; opacity: 0; transform: translateY(10px); transition: all .4s .35s; position: relative; overflow: hidden; }
+.done-card.show { opacity: 1; transform: none; }
+.done-card .badge { width: 44px; height: 44px; border-radius: 50%; background: var(--curacao); display: grid; place-items: center; flex: none; }
+.done-card .badge path { fill: none; stroke: var(--chantilly); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+.done-card.show .badge path { animation: draw .4s .7s ease-out forwards; }
+.done-card b { font: 500 17px var(--f-title); display: block; }
+.done-card span { font-size: 13px; opacity: .8; }
+.done-card .oc { margin-left: auto; width: 72px; height: 32px; color: var(--curacao); opacity: .9; }
+.flying-nut { position: fixed; width: 18px; height: 22px; z-index: 50; pointer-events: none; color: var(--acafrao); }
+
+/* C. Módulo */
+.module-pop { position: absolute; inset: 14px; border-radius: 20px; background: var(--mirtilo); color: var(--chantilly); display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; padding: 40px 96px 24px 24px; opacity: 0; transform: scale(.94); pointer-events: none; transition: opacity .3s, transform .45s cubic-bezier(.2,.9,.3,1.25); overflow: hidden; }
+.module-pop.show { opacity: 1; transform: none; pointer-events: auto; }
+.module-pop .tab { position: absolute; top: 14px; left: 18px; background: var(--curacao); color: var(--chantilly); border-radius: 999px; font-size: 12px; font-weight: 500; padding: 7px 12px; }
+.allen-circle { border-radius: 50%; display: grid; place-items: center; overflow: hidden; }
+.allen-circle img { width: 84%; transform: translateY(5%); }
+.module-pop .allen-circle { width: 150px; height: 150px; background: var(--curacao); }
+.module-pop.show .allen-circle { animation: pop .6s .15s cubic-bezier(.2,.9,.3,1.5) both, bob 3s 1s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.module-pop h3 { font-size: 24px; line-height: 1.15; }
+.module-pop p { margin-top: 6px; color: rgb(250 245 235 / .8); font-size: 14px; }
+.frame { position: absolute; right: 18px; top: -4px; width: 66px; height: 104px; transform-origin: 50% 0; color: var(--chantilly); }
+.module-pop.show .frame { animation: swing 2.2s .5s ease-out both; }
+@keyframes swing { 0% { transform: rotate(28deg); opacity: 0; } 20% { opacity: 1; } 40% { transform: rotate(-12deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-2deg); } 100% { transform: rotate(0); opacity: 1; } }
+.module-pop .loopline { position: absolute; left: 150px; right: -20px; bottom: -14px; height: 90px; }
+.cta { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; background: var(--chantilly); color: var(--mirtilo); border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 500; }
+@media (max-width: 520px) { .module-pop { grid-template-columns: 1fr; text-align: center; justify-items: center; } .module-pop .allen-circle { width: 110px; height: 110px; } .module-pop .loopline { display: none; } }
+
+/* Linha do elemento gráfico (laço) — desenhada via stroke */
+.loopline path, .loop path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.draw-on path { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: drawlen 1.4s .3s cubic-bezier(.5,0,.2,1) forwards; }
+@keyframes drawlen { to { stroke-dashoffset: 0; } }
+
+/* D. Treinamento */
+.final { position: fixed; inset: 0; z-index: 40; background: var(--mirtilo); color: var(--chantilly); overflow-y: auto; overflow-x: hidden; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.final.show { opacity: 1; pointer-events: auto; }
+.final-inner { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 30px; max-width: 1100px; margin: 0 auto; padding: 60px 28px; position: relative; }
+@media (max-width: 860px) { .final-inner { grid-template-columns: 1fr; padding-top: 70px; } }
+.hero-allen { position: relative; width: min(380px, 80vw); aspect-ratio: 1; justify-self: center; }
+.ring { position: absolute; inset: 0; }
+.ring circle { fill: none; stroke-width: 12; }
+.ring .bg { stroke: rgb(250 245 235 / .12); }
+.ring .val { stroke: var(--curacao); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; stroke-dasharray: 1100; stroke-dashoffset: 1100; }
+.final.show .ring .val { animation: ringfill 1.6s .4s cubic-bezier(.3,.8,.3,1) forwards; }
+@keyframes ringfill { to { stroke-dashoffset: 0; } }
+.hero-allen .allen-circle { position: absolute; inset: 9%; background: var(--acafrao); }
+.final.show .hero-allen .allen-circle { animation: pop .7s .2s cubic-bezier(.2,.9,.3,1.4) both, bob 3.2s 1.2s ease-in-out infinite; }
+.pct { position: absolute; right: 2%; bottom: 8%; background: var(--curacao); color: var(--chantilly); border-radius: 999px; padding: 10px 16px; font: 500 22px var(--f-title); box-shadow: 0 0 0 6px var(--mirtilo); }
+.float { position: absolute; width: 72px; height: 72px; }
+.final.show .float { animation: pop .6s cubic-bezier(.2,.9,.3,1.5) both, drift 5s ease-in-out infinite; }
+@keyframes drift { 50% { translate: 0 -8px; } }
+.final h2 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; }
+.final h2 em { font-style: normal; color: var(--acafrao); }
+.final .sub { margin-top: 12px; font-size: 17px; color: rgb(250 245 235 / .82); }
+.receipt { margin-top: 26px; background: var(--chantilly); color: var(--mirtilo); border-radius: 18px 18px 0 0; padding: 18px 20px 26px; position: relative; max-width: 420px; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: linear-gradient(-45deg, transparent 8px, var(--chantilly) 0) 0 0 / 16px 12px repeat-x, linear-gradient(45deg, transparent 8px, var(--chantilly) 0) 0 0 / 16px 12px repeat-x; }
+.receipt .rh { display: flex; align-items: center; gap: 10px; border-bottom: 1.5px dashed #cfc6b7; padding-bottom: 10px; margin-bottom: 8px; }
+.receipt .rh i { width: 34px; height: 30px; display: block; }
+.receipt .rh b { font: 500 16px var(--f-title); }
+.receipt dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 7px; font-size: 14px; }
+.receipt dd { margin: 0; font-weight: 700; text-align: right; }
+.receipt .total { border-top: 1.5px dashed #cfc6b7; padding-top: 8px; font: 500 16px var(--f-title); }
+.final .actions { margin-top: 30px; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-primary { background: var(--curacao); color: var(--chantilly); border: 0; border-radius: 999px; padding: 13px 20px; font-weight: 500; }
+.btn-ghost { background: transparent; color: var(--chantilly); border: 1.5px solid rgb(250 245 235 / .35); border-radius: 999px; padding: 12px 20px; font-weight: 500; }
+.close { position: fixed; top: 16px; right: 16px; z-index: 45; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgb(250 245 235 / .12); color: var(--chantilly); font-size: 22px; }
+.final .loop-bg { position: absolute; left: -60px; bottom: 30px; width: 560px; opacity: .9; pointer-events: none; }
+
+canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+/* Voz */
+.voice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 860px) { .voice { grid-template-columns: 1fr 1fr; } }
+.voice div { background: var(--chantilly); border-radius: 16px; padding: 14px; font-size: 14px; line-height: 1.6; }
+.voice b { font: 500 13px var(--f-text); text-transform: uppercase; letter-spacing: .06em; color: var(--curacao); display: block; margin-bottom: 4px; }
+
+footer { padding: 40px 0 60px; color: #6c5f88; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+.reduced *, .reduced *::before, .reduced *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Ateliê · protótipo para validação</div>
+      <h1>Gamificação com a identidade Saipos</h1>
+    </div>
+    <div class="toggles">
+      <button class="toggle" id="t-sound" aria-pressed="true">🔊 Sons</button>
+      <button class="toggle" id="t-motion" aria-pressed="false">Reduzir movimento</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h2>Aprender, avançar e <em>conquistar</em> com a Saipos.</h2>
+    <p>Microvitórias rápidas a cada acerto, reconhecimento em cada etapa e o Allen aparecendo nos momentos que importam. Clique em <b>Reproduzir</b> em cada momento abaixo para ver animação e som.</p>
+    <div class="notice">⚠ Títulos em Roboto provisoriamente: os arquivos da fonte <b>Iquost</b> ainda não foram disponibilizados.</div>
+  </div>
+  <svg class="loop" viewBox="0 0 420 220" aria-hidden="true"><path d="M10 190 C 120 200, 170 120, 150 70 C 132 26, 70 40, 92 92 C 112 140, 230 150, 300 96 C 340 66, 360 40, 410 30" stroke="#286EFF" stroke-width="26"/></svg>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Momentos de conquista</h2>
+    <p class="lead">Quatro níveis de celebração, do mais discreto ao mais marcante. O Allen só aparece no acerto (pequeno), na conclusão de módulo e na conclusão do treinamento.</p>
+    <div class="moments">
+
+      <div class="brand-box" style="--c: var(--curacao)">
+        <span class="tab">A · Resposta correta</span>
+        <div class="moment-head"><h3>Reconhecimento imediato</h3><button class="play" data-play="a">Reproduzir ▶</button></div>
+        <div class="stage" id="stage-a">
+          <div class="quiz">
+            <div class="q">Qual relatório mostra o CMV da semana?</div>
+            <button class="opt" data-ok="0"><span class="mark"></span>Relatório de entregas</button>
+            <button class="opt" data-ok="1"><span class="mark"><svg class="check" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Relatório de custos (CMV)</button>
+            <button class="opt" data-ok="0"><span class="mark"></span>Fechamento de caixa</button>
+          </div>
+          <div class="toast" id="toast-a">
+            <div class="allen-mini"><img src="../../src/brand/saipos/assets/allen.svg" alt=""></div>
+            <div class="msg"><b id="toast-title">Boa! Você acertou.</b><span id="toast-sub">O CMV fica no relatório de custos.</span></div>
+            <span class="nuts" id="toast-nuts"><i class="mono" style="--src:url(../../src/brand/saipos/assets/noz.svg)"></i>+1</span>
+          </div>
+        </div>
+        <p class="spec">Check desenhado em <b>Curaçao</b>, partículas curtas saindo do check, Allen em miniatura num círculo <b>Açafrão</b> e +1 <b>noz</b>. No erro não há Allen nem som de "falha": só um aviso neutro e a chance de tentar de novo.</p>
+      </div>
+
+      <div class="brand-box" style="--c: var(--mirtilo)">
+        <span class="tab">B · Atividade concluída</span>
+        <div class="moment-head"><h3>Pequena recompensa</h3><button class="play" data-play="b">Reproduzir ▶</button></div>
+        <div class="stage" id="stage-b">
+          <div class="lesson">
+            <div class="row"><span class="label">Módulo 2 · Aula 3 de 5</span><span class="counter" id="counter"><i class="mono" style="--src:url(../../src/brand/saipos/assets/noz.svg)"></i><span id="nut-count">12</span></span></div>
+            <div class="track" id="track"><div class="fill"></div><img class="bike ill" src="../../src/brand/saipos/assets/tele.svg" alt=""></div>
+            <div class="steps"><span>Início</span><span id="pct-b">40%</span><span>Fim do módulo</span></div>
+          </div>
+          <div class="done-card" id="done-b">
+            <span class="badge"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div><b>Mais uma etapa concluída!</b><span>Você está no caminho certo.</span></div>
+            <i class="oc mono" style="--src:url(../../src/brand/saipos/assets/oculos.svg)"></i>
+          </div>
+        </div>
+        <p class="spec">A bicicleta de <b>tele-entrega</b> avança na barra de progresso (Curaçao), a noz voa até o contador e um cartão Mirtilo confirma a etapa. Sem Allen: o reconhecimento é do progresso.</p>
+      </div>
+
+      <div class="brand-box" style="--c: var(--curacao)">
+        <span class="tab">C · Módulo concluído</span>
+        <div class="moment-head"><h3>Celebração intermediária</h3><button class="play" data-play="c">Reproduzir ▶</button></div>
+        <div class="stage" id="stage-c">
+          <div class="lesson" style="opacity:.55">
+            <div class="row"><span class="label">Módulo 2 · Atendimento</span></div>
+            <div class="track" style="--p:100%"><div class="fill"></div></div>
+            <div class="steps"><span>5 de 5 aulas</span><span>100%</span></div>
+          </div>
+          <div class="module-pop" id="pop-c" role="dialog" aria-label="Módulo concluído">
+            <span class="tab">Módulo 2 concluído</span>
+            <div class="allen-circle"><img src="../../src/brand/saipos/assets/allen.svg" alt="Allen, mascote da Saipos"></div>
+            <div>
+              <h3>Muito bem! Mais um módulo concluído.</h3>
+              <p>Seu conhecimento está avançando. +10 nozes</p>
+              <button class="cta">Próximo módulo →</button>
+            </div>
+            <i class="frame"><i class="mono" style="--src:url(../../src/brand/saipos/assets/quadrinho.svg)"></i></i>
+            <svg class="loopline" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 90 80, 120 20, 170 30 C 220 40, 190 90, 160 70 C 130 50, 220 10, 300 40 C 350 58, 380 60, 420 50" stroke="#FFB81C" stroke-width="14"/></svg>
+          </div>
+        </div>
+        <p class="spec">Cartão <b>Mirtilo</b> com a aba da marca, Allen em destaque num círculo <b>Curaçao</b>, o <b>Quadrinho</b> (a conquista "pendurada na parede") balança ao entrar, o laço do elemento gráfico se desenha e os confetes são moderados.</p>
+      </div>
+
+      <div class="brand-box" style="--c: var(--acafrao); --on: var(--mirtilo)">
+        <span class="tab">D · Treinamento concluído</span>
+        <div class="moment-head"><h3>A grande conquista</h3><button class="play" data-play="d">Reproduzir ▶</button></div>
+        <div class="stage" style="background: var(--mirtilo); color: var(--chantilly); display:grid; place-items:center; text-align:center;">
+          <div>
+            <div class="allen-circle" style="width:120px;height:120px;background:var(--acafrao);margin:0 auto 14px"><img src="../../src/brand/saipos/assets/allen.svg" alt=""></div>
+            <b class="t" style="font-size:22px">Tela cheia de celebração</b>
+            <p style="margin-top:6px;opacity:.8;font-size:14px">Allen protagonista, anel de 100%, ilustrações da marca, resumo da jornada e confetes.</p>
+          </div>
+        </div>
+        <p class="spec">Fundo <b>Mirtilo</b>. As ilustrações multicoloridas entram em medalhões <b>Chantilly</b>, para não sumirem no fundo escuro e mantendo as cores originais. O resumo da jornada vira uma <b>notinha</b> (comanda) e o som é o mais completo da série.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Sistema visual</h2>
+    <p class="lead">Cores aplicadas por função e só nas combinações permitidas pelo Brandbook (p. 24). As ilustrações entram como estão; as de cor única podem ser recoloridas, como o próprio Brandbook faz na p. 30.</p>
+    <div class="grid-sys" style="margin-top:18px">
+      <div>
+        <div class="palette">
+          <div class="sw" style="background:#280E5A;color:#FAF5EB"><b>Mirtilo</b><small>Base das celebrações</small></div>
+          <div class="sw" style="background:#286EFF;color:#FAF5EB"><b>Curaçao</b><small>Progresso, acerto, ação</small></div>
+          <div class="sw" style="background:#F0EBE2;color:#280E5A;outline:1px solid #e0d8ca"><b>Vanilla</b><small>Fundo do player</small></div>
+          <div class="sw" style="background:#FAF5EB;color:#280E5A;outline:1px solid #e0d8ca"><b>Chantilly</b><small>Cartões, medalhões</small></div>
+          <div class="sw" style="background:#FFB81C;color:#280E5A"><b>Açafrão</b><small>Recompensa, nozes</small></div>
+          <div class="sw" style="background:#DC6B2F;color:#FAF5EB"><b>Avelã</b><small>Confete, detalhe</small></div>
+          <div class="sw" style="background:#FF4B1E;color:#FAF5EB"><b>Tangerina</b><small>Confete, erro neutro</small></div>
+          <div class="sw" style="background:#5A190F;color:#FAF5EB"><b>Marsala</b><small>Não usada na gamificação</small></div>
+        </div>
+      </div>
+      <div class="roles" id="roles"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Voz</h2>
+    <p class="lead">Mensagens curtas e diretas, no tom do Brandbook: sem infantilizar e sem exagerar. Elas variam para não repetir sempre a mesma frase.</p>
+    <div class="voice" style="margin-top:16px">
+      <div><b>Acerto</b>Boa! Você acertou.<br>Mandou bem!<br>É isso aí! Continue avançando.</div>
+      <div><b>Atividade</b>Mais uma etapa concluída!<br>Você está no caminho certo.</div>
+      <div><b>Módulo</b>Muito bem! Mais um módulo concluído.<br>Seu conhecimento está avançando.</div>
+      <div><b>Treinamento</b>Você chegou lá! Treinamento concluído.<br>Mais conhecimento, mais possibilidades.<br>Uma jornada concluída. Hora de colocar em prática!</div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Protótipo de validação. Assets oficiais carregados de <code>src/brand/saipos/assets/</code> sem alteração. Sons gerados no navegador (Web Audio), sem arquivos de áudio.</div></footer>
+
+<!-- D. Tela de conclusão -->
+<div class="final" id="final" role="dialog" aria-modal="true" aria-label="Treinamento concluído">
+  <button class="close" id="close-final" aria-label="Fechar">×</button>
+  <div class="final-inner">
+    <svg class="loop-bg draw-on" viewBox="0 0 560 240" aria-hidden="true" style="--len:1400"><path d="M0 200 C 140 230, 220 120, 190 70 C 162 20, 90 50, 118 100 C 146 150, 300 160, 380 100 C 430 62, 470 40, 560 40" stroke="#286EFF" stroke-width="30" opacity=".55"/></svg>
+    <div class="hero-allen">
+      <svg class="ring" viewBox="0 0 380 380" aria-hidden="true"><circle class="bg" cx="190" cy="190" r="175"/><circle class="val" cx="190" cy="190" r="175"/></svg>
+      <div class="allen-circle"><img src="../../src/brand/saipos/assets/allen.svg" alt="Allen, mascote da Saipos, comemorando"></div>
+      <span class="pct">100%</span>
+      <span class="float medal" style="left:-14%;top:20%;width:86px;height:86px;animation-delay:.5s,0s"><img class="ill" src="../../src/brand/saipos/assets/mao-01.svg" alt=""></span>
+      <span class="float medal" style="right:-6%;top:2%;animation-delay:.65s,1s"><i class="mono" style="--src:url(../../src/brand/saipos/assets/noz.svg);color:var(--curacao)"></i></span>
+      <span class="float medal" style="left:-4%;bottom:-2%;width:64px;height:64px;animation-delay:.8s,2s"><i class="mono" style="--src:url(../../src/brand/saipos/assets/chef.svg);color:var(--mirtilo)"></i></span>
+    </div>
+    <div>
+      <div class="notice" style="background:rgb(40 110 255 / .18);color:#cfe0ff;margin:0 0 16px">Treinamento · Atendimento ao Cliente 360</div>
+      <h2>Você chegou lá! <em>Treinamento concluído.</em></h2>
+      <p class="sub">Uma jornada concluída. Hora de colocar em prática!</p>
+      <div class="receipt">
+        <div class="rh"><i><img class="ill" src="../../src/brand/saipos/assets/notinha.svg" alt=""></i><b>Sua jornada</b></div>
+        <dl>
+          <dt>Módulos</dt><dd>4 de 4</dd>
+          <dt>Aulas</dt><dd>14 de 14</dd>
+          <dt>Atividades</dt><dd>18</dd>
+          <dt>Aproveitamento</dt><dd>92%</dd>
+          <dt class="total">Nozes conquistadas</dt><dd class="total">146</dd>
+        </dl>
+      </div>
+      <div class="actions"><button class="btn-primary">Ver certificado</button><button class="btn-ghost">Revisar conteúdo</button></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+const A = "../../src/brand/saipos/assets/";
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let soundOn = true;
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) { document.documentElement.classList.add("reduced"); $("#t-motion").setAttribute("aria-pressed", "true"); }
+
+/* ---------------------------------------------------------- Papéis das ilustrações */
+const ROLES = [
+  ["allen", "Allen", "Protagonista: acerto (mini), módulo e treinamento", false],
+  ["noz", "Noz", "Moeda de recompensa: “nozes” no lugar de XP", true],
+  ["quadrinho", "Quadrinho", "Quadro com a noz: conquista do módulo", true],
+  ["tele", "Tele", "Tele-entrega: avança na barra de progresso", false],
+  ["notinha", "Notinha", "Comanda com o resumo da jornada", false],
+  ["mao-01", "Mão 01", "Joinha: aprovação na celebração final", false],
+  ["mao-02", "Mão 02", "Aponta o próximo passo (botões Continuar)", false],
+  ["oculos", "Óculos", "Descoberta: blocos de exploração concluídos", true],
+  ["chef", "Chef", "Desafios e cenários (situações-problema)", true],
+  ["moeda-01", "Moedas", "Evitar: o $ remete a dinheiro/vendas", true],
+  ["folha", "Folha · Pão · Garfo", "Só na composição final, com moderação", true],
+];
+$("#roles").innerHTML = ROLES.map(([f, n, d, mono]) => `<div class="role"><div class="pic">${mono ? `<i class="mono" style="--src:url(${A}${f}.svg);color:var(--mirtilo)"></i>` : `<img class="ill" src="${A}${f}.svg" alt="">`}</div><b>${n}</b><span>${d}</span></div>`).join("");
+
+/* ---------------------------------------------------------- Som (Web Audio, sem arquivos) */
+let ctx;
+function tone(freq, t, dur, { type = "sine", gain = 0.16, glide } = {}) {
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  const t0 = ctx.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (glide) o.frequency.exponentialRampToValueAtTime(glide, t0 + dur);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const SOUNDS = {
+  correct: () => { tone(659.25, 0, 0.18, { type: "triangle" }); tone(987.77, 0.09, 0.28, { type: "triangle" }); },
+  activity: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.08, 0.3, { type: "triangle", gain: 0.13 })),
+  module: () => { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.09, 0.42, { type: "triangle", gain: 0.14 })); tone(1567.98, 0.42, 0.6, { gain: 0.05 }); },
+  training: () => {
+    tone(130.81, 0, 1.6, { gain: 0.06 });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.12, 0.5, { type: "triangle", gain: 0.14 }));
+    tone(1318.5, 0.55, 0.9, { gain: 0.07 }); tone(1046.5, 0.55, 1.1, { type: "triangle", gain: 0.1 });
+  },
+  wrong: () => tone(330, 0, 0.18, { type: "sine", gain: 0.07, glide: 294 }),
+};
+const play = (n) => soundOn && SOUNDS[n]();
+
+/* ---------------------------------------------------------- Partículas e confetes */
+const cv = $("#fx"), g2 = cv.getContext("2d");
+let parts = [], raf;
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", resize); resize();
+const COLORS = ["#286EFF", "#FFB81C", "#FF4B1E", "#DC6B2F", "#FAF5EB"];
+function burst(x, y, n, { spread = 6, colors = COLORS, size = 7, gravity = 0.18, life = 70, shapes = ["rect", "circle"] } = {}) {
+  if (reduced) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (0.4 + Math.random()) * spread;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spread * 0.6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, s: size * (0.6 + Math.random() * 0.8), c: colors[(Math.random() * colors.length) | 0], shape: shapes[(Math.random() * shapes.length) | 0], t: 0, life: life * (0.7 + Math.random() * 0.6), g: gravity });
+  }
+  if (!raf) loop();
+}
+function rain(n) { for (let i = 0; i < n; i++) burst(Math.random() * innerWidth, -20 - Math.random() * 200, 1, { spread: 1.5, gravity: 0.08, life: 220, size: 10 }); }
+function loop() {
+  g2.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  g2.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.t < p.life);
+  for (const p of parts) {
+    p.t++; p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    g2.globalAlpha = Math.max(0, 1 - p.t / p.life);
+    g2.fillStyle = p.c; g2.save(); g2.translate(p.x, p.y); g2.rotate(p.r);
+    if (p.shape === "circle") { g2.beginPath(); g2.arc(0, 0, p.s / 2, 0, 7); g2.fill(); }
+    else g2.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    g2.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(loop) : (g2.clearRect(0, 0, innerWidth, innerHeight), null);
+}
+const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ---------------------------------------------------------- A. Acerto */
+const PRAISE = [["Boa! Você acertou.", "O CMV fica no relatório de custos."], ["Mandou bem!", "Relatório de custos é o caminho."], ["É isso aí! Continue avançando.", "O CMV está nos custos."]];
+let praiseIdx = 0;
+function resetA() { document.querySelectorAll("#stage-a .opt").forEach((o) => o.classList.remove("is-right", "is-wrong")); $("#toast-a").className = "toast"; }
+async function answer(opt) {
+  resetA(); await sleep(30);
+  const toast = $("#toast-a");
+  if (opt.dataset.ok === "1") {
+    opt.classList.add("is-right");
+    const [t, s] = PRAISE[praiseIdx++ % PRAISE.length];
+    $("#toast-title").textContent = t; $("#toast-sub").textContent = s; $(".allen-mini", toast).style.display = ""; $("#toast-nuts").style.display = "";
+    play("correct");
+    const [x, y] = center($(".mark", opt));
+    burst(x, y, 18, { spread: 4.2, colors: ["#286EFF", "#FFB81C", "#286EFF"], size: 6, gravity: 0.05, life: 38, shapes: ["circle"] });
+    toast.className = "toast show";
+  } else {
+    opt.classList.add("is-wrong");
+    $("#toast-title").textContent = "Ainda não."; $("#toast-sub").textContent = "Dá uma olhada nas opções de novo."; $(".allen-mini", toast).style.display = "none"; $("#toast-nuts").style.display = "none";
+    play("wrong");
+    toast.className = "toast show wrong";
+  }
+}
+document.querySelectorAll("#stage-a .opt").forEach((o) => o.addEventListener("click", () => answer(o)));
+
+/* ---------------------------------------------------------- B. Atividade */
+let pB = 40, nuts = 12;
+async function runB() {
+  const track = $("#track"), card = $("#done-b");
+  card.classList.remove("show");
+  if (pB >= 100) { pB = 40; track.style.setProperty("--p", "40%"); $("#pct-b").textContent = "40%"; await sleep(500); }
+  pB = Math.min(100, pB + 20);
+  track.style.setProperty("--p", pB + "%"); $("#pct-b").textContent = pB + "%";
+  play("activity");
+  card.classList.add("show");
+  await sleep(600);
+  const [sx, sy] = center($(".badge", card));
+  const [tx, ty] = center($("#counter"));
+  const nut = document.createElement("i"); nut.className = "flying-nut mono"; nut.style.setProperty("--src", `url(${A}noz.svg)`);
+  nut.style.left = sx + "px"; nut.style.top = sy + "px"; document.body.appendChild(nut);
+  nut.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(${tx - sx - 9}px, ${ty - sy - 11}px) scale(.8)` }], { duration: reduced ? 1 : 700, easing: "cubic-bezier(.5,-.3,.3,1)" }).onfinish = () => {
+    nut.remove(); nuts++; $("#nut-count").textContent = nuts; const c = $("#counter"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  };
+  burst(sx, sy, 10, { spread: 3, colors: ["#FFB81C", "#286EFF"], size: 5, gravity: 0.06, life: 30, shapes: ["circle"] });
+}
+
+/* ---------------------------------------------------------- C. Módulo */
+function prepDraw(svg) { svg.querySelectorAll("path").forEach((p) => { const L = Math.ceil(p.getTotalLength()); svg.style.setProperty("--len", L); }); svg.classList.remove("draw-on"); void svg.getBBox(); svg.classList.add("draw-on"); }
+async function runC() {
+  const pop = $("#pop-c");
+  pop.classList.remove("show"); await sleep(60);
+  pop.classList.add("show"); prepDraw($(".loopline", pop));
+  play("module");
+  await sleep(250);
+  const r = pop.getBoundingClientRect();
+  burst(r.left + r.width * 0.3, r.top + r.height * 0.3, 40, { spread: 7, size: 8 });
+  burst(r.left + r.width * 0.75, r.top + r.height * 0.3, 30, { spread: 6, size: 7 });
+}
+$("#pop-c .cta").addEventListener("click", () => $("#pop-c").classList.remove("show"));
+
+/* ---------------------------------------------------------- D. Treinamento */
+async function runD() {
+  const f = $("#final");
+  f.classList.add("show"); prepDraw($(".loop-bg", f));
+  document.body.style.overflow = "hidden";
+  play("training");
+  await sleep(350);
+  const [x, y] = center($(".hero-allen", f));
+  burst(x, y, 90, { spread: 11, size: 10, life: 110 });
+  await sleep(450); rain(70);
+  await sleep(900); rain(50);
+}
+$("#close-final").addEventListener("click", () => { $("#final").classList.remove("show"); document.body.style.overflow = ""; });
+addEventListener("keydown", (e) => e.key === "Escape" && $("#close-final").click());
+
+document.querySelectorAll("[data-play]").forEach((b) => b.addEventListener("click", () => ({
+  a: () => answer($('#stage-a .opt[data-ok="1"]')), b: runB, c: runC, d: runD,
+})[b.dataset.play]()));
+
+/* ---------------------------------------------------------- Preferências */
+$("#t-sound").addEventListener("click", (e) => { soundOn = !soundOn; e.currentTarget.setAttribute("aria-pressed", soundOn); e.currentTarget.textContent = (soundOn ? "🔊" : "🔇") + " Sons"; });
+$("#t-motion").addEventListener("click", (e) => { reduced = !reduced; e.currentTarget.setAttribute("aria-pressed", reduced); document.documentElement.classList.toggle("reduced", reduced); });
+</script>
+</body>
+</html>

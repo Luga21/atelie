@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "@/styles/course.css";
+import "@/styles/gamification.css";
 import { Toaster } from "@/ui/primitives";
 import { AppSetup } from "@/features/app/AppSetup";
 

@@ -65,6 +65,18 @@ function preset(id: string, name: string, patch: {
 
 export const THEME_PRESETS: ThemePreset[] = [
   preset("aurora", "Aurora", {}),
+  // Identidade Saipos (Brandbook 2026): Mirtilo, Curaçao e Vanilla; Iquost + Roboto.
+  // Acerto em Curaçao e erro em Tangerina, pois a paleta não tem verde.
+  preset("saipos", "Saipos", {
+    colors: {
+      primary: "#286EFF", secondary: "#280E5A", accent: "#FFB81C",
+      background: "#FAF5EB", surface: "#F0EBE2", text: "#280E5A", textMuted: "#5D5175", border: "#E4DCCD",
+      success: "#286EFF", danger: "#FF4B1E",
+    },
+    typography: { headingFont: "iquost", bodyFont: "roboto", headingWeight: 500, bodyWeight: 400, headingScale: "lg" },
+    components: { radius: "lg", buttonStyle: "pill", shadow: "none", cardStyle: "outlined", interactiveStyle: "bold" },
+    layout: { header: "hero", coverStyle: "full" },
+  }),
   preset("grafite", "Grafite", {
     colors: {
       primary: "#7C5CFF", secondary: "#E7E9F0", accent: "#2DD4BF",

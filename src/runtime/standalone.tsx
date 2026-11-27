@@ -8,6 +8,7 @@
  */
 import { createRoot } from "react-dom/client";
 import "@/styles/course.css";
+import "@/styles/gamification.css";
 import { normalizeCourse } from "@/core/model/schema";
 import type { Course } from "@/core/model/types";
 import type { MediaResolver } from "@/blocks/engine/context";

@@ -57,7 +57,11 @@ export async function buildHtmlPackage(course: Course, target: ExportTarget = "h
     assetPaths[id] = path;
   }
 
-  const fonts = googleFontsHref(course.theme);
+  const themeFonts = googleFontsHref(course.theme);
+  // A gamificação usa Roboto (fonte de texto da marca Saipos) mesmo quando o tema usa outra.
+  const gxFonts = course.gamification.enabled ? "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" : null;
+  const fontLinks = [themeFonts, gxFonts].filter(Boolean).map((href) => `<link rel="stylesheet" href="${href}">`).join("\n");
+  const fonts = themeFonts || gxFonts;
   const html = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -65,7 +69,7 @@ export async function buildHtmlPackage(course: Course, target: ExportTarget = "h
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(course.title)}</title>
 <meta name="description" content="${escapeHtml(course.description)}">
-${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${fonts}">` : ""}
+${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n${fontLinks}` : ""}
 <link rel="stylesheet" href="assets/player.css">
 <style>html,body{margin:0;min-height:100%;background:${escapeHtml(course.theme.colors.background)}}#app{min-height:100vh}</style>
 </head>

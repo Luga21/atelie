@@ -20,6 +20,7 @@ export function createCourse(input: { title?: string; description?: string; fold
     cover: { image: null, eyebrow: "", buttonLabel: "Começar", showOutline: true },
     theme: defaultTheme(),
     lms: { passingScore: 70, identifier: uid("pkg") },
+    gamification: { enabled: true, sound: true },
     modules: [createModule("Módulo 1")],
     status: "draft",
     folderId: input.folderId ?? null,

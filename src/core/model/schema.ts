@@ -51,6 +51,10 @@ export function normalizeCourse(input: unknown): Course {
       showOutline: raw.cover?.showOutline !== false,
     },
     theme: mergeTheme(raw.theme),
+    gamification: {
+      enabled: raw.gamification?.enabled !== false,
+      sound: raw.gamification?.sound !== false,
+    },
     lms: {
       passingScore: Math.min(100, Math.max(0, Number(raw.lms?.passingScore ?? 70) || 0)),
       identifier: typeof raw.lms?.identifier === "string" && raw.lms.identifier ? raw.lms.identifier : `pkg_${String(raw.id || uid("c")).replace(/^c_/, "")}`,

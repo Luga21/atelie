@@ -211,6 +211,44 @@ Os commits ao LMS ficam agrupados em 800 ms. Ao sair (`pagehide`/`beforeunload`)
 - **SCORM 1.2 / 2004** (`export/scorm.ts`): o mesmo pacote HTML com `__EXPORT_TARGET__` SCORM e `imsmanifest.xml` na raiz (ver seção 8). A nota mínima fica em Treinamento → LMS (SCORM).
 - Todo texto rico é sanitizado ao editar **e** ao renderizar (`core/richtext/sanitize.ts`).
 
+## 9.1 Gamificação na identidade Saipos
+
+A experiência de aprendizagem tem uma camada de conquistas na identidade da Saipos (Brandbook 2026). O editor do Ateliê não muda.
+
+**Configuração por curso:** `course.gamification = { enabled, sound }`, no painel Treinamento → *Experiência do aluno*. Vem ligada por padrão. O tema pronto **Saipos** (Mirtilo, Curaçao, Chantilly; Iquost e Roboto) aplica a marca também ao conteúdo, mas é opcional e independente da gamificação.
+
+**Os quatro momentos** (`features/player/gamification/`):
+
+| Momento | Gatilho | Visual | Som |
+|---|---|---|---|
+| A. Acerto | atividade com nota passa pela 1ª vez | aviso Mirtilo com o Allen em miniatura (círculo Açafrão), partículas a partir do feedback e +nozes voando ao contador | 2 notas |
+| B. Etapa | aula concluída (não a última do módulo) | aviso com check em Curaçao e a bicicleta de tele-entrega avançando no progresso | arpejo curto |
+| C. Módulo | última aula do módulo concluída | cartão Mirtilo com a aba da marca, Allen em círculo Curaçao, Quadrinho balançando, laço desenhado e confetes | arpejo + brilho |
+| D. Treinamento | tela de conclusão | tela Mirtilo: Allen no anel de progresso, medalhões (joinha, noz, chef), resumo em forma de notinha e confetes | fanfarra |
+
+No erro não há Allen nem som. A conclusão do treinamento substitui a celebração de módulo.
+
+**Nozes:** são a pontuação (o Brandbook define a noz como símbolo de valor). O total é **derivado** do progresso (`nuts.ts`): acerto na 1ª tentativa vale +3, acerto depois de errar +1, aula +2 e módulo +10. Nada é armazenado à parte, então o mesmo progresso (inclusive o retomado via SCORM) sempre gera o mesmo total.
+
+**Regras técnicas:**
+- **Assets:** os SVGs oficiais ficam em `src/brand/saipos/assets/`, byte a byte idênticos aos recebidos. `npm run brand` gera `assets.generated.ts` com data URIs vetoriais, embutidos no player exportado sem arquivos extras. Cada SVG é usado isolado (`<img>` ou máscara CSS) porque todos repetem as mesmas classes internas (`.cls-1`), que entrariam em conflito se fossem colados direto no HTML.
+- **Cor das ilustrações:** as de cor única podem ser recoloridas por máscara (`BrandMono`), como o Brandbook faz na p. 30. As multicoloridas (`BrandImg`) mantêm as cores originais e, sobre o Mirtilo, ficam em medalhões Chantilly.
+- **Camada sticky:** a camada (`.gx-layer`) é *sticky* dentro do player, e não `fixed`. Assim cobre a área visível tanto em tela cheia quanto na moldura de celular do preview.
+- **Conclusão da aula:** a sentinela de fim de aula só conta depois de 2,5 s na aula, para que aulas curtas não sejam "concluídas" no instante em que abrem.
+- **Sons:** sintetizados com Web Audio (`sound.ts`), sem arquivos de áudio. O aluno liga e desliga no player (preferência salva no navegador), e o autor define o padrão no curso.
+- **Movimento reduzido:** respeitado (`prefers-reduced-motion`). Sem confetes e sem voo de nozes, com animações instantâneas.
+- **Cores:** só as combinações permitidas pelo Brandbook (p. 24). Tangerina e Avelã aparecem apenas nos confetes.
+- **Voz:** frases curtas, em `SAIPOS_VOICE` (`src/brand/saipos/index.tsx`), que variam para não repetir.
+
+**Fonte Iquost (pendente):** a fonte de títulos da marca não está no projeto. Hoje ela é usada se estiver instalada no computador do aluno (`@font-face` com `local()`); caso contrário, a reserva é Roboto. Para distribuí-la:
+1. Obtenha os arquivos `.woff2` com licença de uso web.
+2. Confirme se a licença permite publicá-los num repositório e num site **públicos**. Caso contrário, mantenha o repositório privado.
+3. Adicione um `@font-face` com `src: url(...)` em `course.css` e inclua o arquivo no pacote exportado (`export/html.ts`).
+
+**Elemento gráfico:** o laço (`BRAND_LOOP_PATH`) foi redesenhado a partir do Brandbook. Substitua pelo vetor oficial quando ele estiver disponível.
+
+O protótipo usado para validar a direção visual está em `prototypes/gamificacao-saipos/` (abra servindo a raiz do projeto).
+
 ## 10. Publicação e app instalável
 
 - **Hospedagem:** GitHub Pages, via `.github/workflows/deploy.yml` (build + deploy a cada push na `main`).

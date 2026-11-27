@@ -6,6 +6,10 @@
  * se comporta exatamente como em um dispositivo real.
  */
 
+/* Iquost (títulos Saipos): usada se estiver instalada no computador do aluno.
+   Para distribuí-la com o curso, ver docs/ARQUITETURA.md ("Fonte Iquost"). */
+@font-face { font-family: "Iquost"; src: local("Iquost"), local("Iquost Regular"), local("Iquost-Regular"); font-display: swap; }
+
 /* ------------------------------------------------------------------ Raiz */
 .cr {
   container-type: inline-size;

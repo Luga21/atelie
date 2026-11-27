@@ -11,7 +11,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "preview:pages": "node scripts/serve-out.mjs",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "brand": "node scripts/generate-brand-assets.mjs"
   },
   "engines": {
     "node": ">=20.9"

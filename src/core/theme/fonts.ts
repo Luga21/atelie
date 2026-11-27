@@ -21,6 +21,10 @@ export const FONTS: Record<FontId, FontDef> = {
   merriweather: { label: "Merriweather", stack: "'Merriweather', Georgia, serif", google: "Merriweather", kind: "serif" },
   playfair: { label: "Playfair Display", stack: "'Playfair Display', Georgia, serif", google: "Playfair Display", kind: "serif" },
   "source-serif": { label: "Source Serif 4", stack: "'Source Serif 4', Georgia, serif", google: "Source Serif 4", kind: "serif" },
+  roboto: { label: "Roboto", stack: "'Roboto', system-ui, sans-serif", google: "Roboto", kind: "sans" },
+  // Fonte de títulos da Saipos. Não é distribuída pelo Google Fonts: é usada se estiver instalada
+  // (ou após adicionar os arquivos licenciados, ver docs). Até lá, a reserva é Roboto, também da marca.
+  iquost: { label: "Iquost (Saipos)", stack: "'Iquost', 'Roboto', system-ui, sans-serif", google: "Roboto", kind: "sans" },
   system: { label: "Fonte do sistema", stack: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", google: null, kind: "sans" },
 };
 
