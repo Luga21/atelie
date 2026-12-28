@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 /** Manifesto do app instalável (PWA): ícone, nome e janela própria ao instalar pelo navegador. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ateliê — autoria de treinamentos",
-    short_name: "Ateliê",
+    name: "Saipos Kitchen — autoria de treinamentos",
+    short_name: "Saipos Kitchen",
     description: "Crie treinamentos e-learning interativos com um editor visual baseado em blocos.",
     lang: "pt-BR",
     start_url: withBase("/"),

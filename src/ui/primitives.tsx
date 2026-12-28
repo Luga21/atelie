@@ -318,9 +318,9 @@ export function Logo({ className }: { className?: string }) {
           </linearGradient>
         </defs>
         <rect width="32" height="32" rx="9" fill="url(#lg)" />
-        <path d="M9 22.5 15.2 9h1.6L23 22.5h-3.1l-1.3-3H13.4l-1.3 3Zm5.4-5.6h3.2L16 13.1Z" fill="#fff" />
+        <path d="M10.5 9h3v5.4L18.6 9h3.7l-5.5 6.1 5.8 7.4h-3.7l-4-5.3-1.4 1.5v3.8h-3Z" fill="#fff" />
       </svg>
-      Ateliê
+      Saipos Kitchen
     </span>
   );
 }

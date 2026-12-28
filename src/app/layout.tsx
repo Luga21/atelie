@@ -6,10 +6,10 @@ import { Toaster } from "@/ui/primitives";
 import { AppSetup } from "@/features/app/AppSetup";
 
 export const metadata: Metadata = {
-  title: "Ateliê — autoria de treinamentos",
+  title: "Saipos Kitchen — autoria de treinamentos",
   description: "Crie treinamentos e-learning interativos com um editor visual baseado em blocos.",
-  applicationName: "Ateliê",
-  appleWebApp: { capable: true, title: "Ateliê", statusBarStyle: "black-translucent" },
+  applicationName: "Saipos Kitchen",
+  appleWebApp: { capable: true, title: "Saipos Kitchen", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = { themeColor: "#101116" };

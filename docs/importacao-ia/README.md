@@ -12,11 +12,19 @@ Fluxo: **documento (Word/PDF) → agente na Toqan → JSON → Importar no Ateli
 ## 1. Criar o agente na Toqan (uma vez)
 Os nomes dos menus podem variar na Toqan; o importante é o conteúdo de cada campo.
 
+Os arquivos prontos para a Toqan estão em [`toqan/`](toqan/):
+
 1. Crie um agente com o nome **Gerador de cursos Ateliê**.
-2. Nas **instruções** (prompt de sistema), cole o bloco de texto do [`PROMPT-AGENTE.md`](PROMPT-AGENTE.md).
-3. Como **conhecimento** ou anexos do agente, adicione `CONTRATO.md` e `exemplo.course.json`.
-   - Se a Toqan não aceitar anexos no agente, cole o conteúdo do `CONTRATO.md` ao final das instruções.
+2. Nas **instruções** (prompt de sistema), cole todo o conteúdo de [`toqan/instrucoes-agente.txt`](toqan/instrucoes-agente.txt) (~12 mil caracteres).
+   Esse arquivo já combina o prompt com o contrato completo. O contrato fica nas instruções, e não como anexo,
+   porque anexos costumam ser consultados só em trechos, e o agente precisa das regras inteiras.
+3. Como **conhecimento**, anexe [`toqan/exemplo-curso.txt`](toqan/exemplo-curso.txt), o exemplo em JSON salvo como TXT.
+   - **Não** converta o exemplo para DOCX ou PDF: o Word troca as aspas `"` por `“ ”` e quebra o JSON.
+   - Se as instruções tiverem limite menor que ~12 mil caracteres, cole só o bloco do [`PROMPT-AGENTE.md`](PROMPT-AGENTE.md)
+     e anexe o contrato como TXT.
 4. Se houver opção de modelo, prefira um com **janela de saída grande**: o JSON de um curso médio tem de 15 a 40 mil caracteres.
+
+> Ao alterar o prompt ou o contrato, regenere os arquivos de `toqan/` (eles são cópias combinadas dos `.md`).
 
 ## 2. Gerar um curso
 1. Envie o documento ao agente, por exemplo: *"Gere o curso a partir deste documento."*

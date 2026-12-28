@@ -1,0 +1,224 @@
+{
+  "format": "atelie-course",
+  "formatVersion": 1,
+  "course": {
+    "title": "Atendimento que fideliza",
+    "description": "Como receber, ouvir e resolver problemas de clientes no salão e no delivery, do primeiro contato à recuperação de uma experiência ruim.",
+    "cover": { "eyebrow": "Trilha de Atendimento", "buttonLabel": "Começar", "showOutline": true },
+    "modules": [
+      {
+        "title": "Fundamentos do atendimento",
+        "lessons": [
+          {
+            "title": "Por que o atendimento importa",
+            "blocks": [
+              {
+                "type": "heading",
+                "content": { "title": "A experiência começa antes do prato", "subtitle": "O cliente avalia o restaurante em cada contato, não só pela comida." }
+              },
+              {
+                "type": "text",
+                "settings": { "variant": "lead" },
+                "content": { "html": "<p>Um atendimento bem feito <strong>faz o cliente voltar</strong> e indicar o restaurante. Um atendimento ruim pode apagar até uma boa refeição.</p>" }
+              },
+              {
+                "type": "list",
+                "settings": { "style": "check" },
+                "content": {
+                  "title": "Nesta aula você vai entender",
+                  "items": [
+                    { "text": "O que o cliente percebe em cada etapa do atendimento" },
+                    { "text": "Os três pilares de um bom atendimento" },
+                    { "text": "Como pequenos gestos mudam a avaliação final" }
+                  ]
+                }
+              },
+              {
+                "type": "reveal-cards",
+                "content": {
+                  "cards": [
+                    { "title": "Agilidade", "summary": "Clique para saber mais", "html": "<p>Responder rápido mostra respeito pelo tempo do cliente, mesmo quando a solução ainda vai demorar.</p>" },
+                    { "title": "Clareza", "summary": "Clique para saber mais", "html": "<p>Informar prazos e opções de forma simples evita frustração e novas reclamações.</p>" },
+                    { "title": "Cordialidade", "summary": "Clique para saber mais", "html": "<p>Tom educado e atenção genuína fazem o cliente se sentir bem-vindo.</p>" }
+                  ]
+                }
+              },
+              {
+                "type": "true-false",
+                "content": {
+                  "question": "<p>Se a comida estiver ótima, o atendimento tem pouca influência na volta do cliente.</p>",
+                  "options": [
+                    { "text": "Verdadeiro", "correct": false, "feedback": "Não. O atendimento pesa tanto quanto a comida na decisão de voltar." },
+                    { "text": "Falso", "correct": true, "feedback": "Isso. Um atendimento ruim pode anular uma boa refeição." }
+                  ],
+                  "feedbackCorrect": "Boa! O atendimento faz parte da experiência.",
+                  "feedbackIncorrect": "Releia a introdução desta aula e tente de novo."
+                }
+              }
+            ]
+          },
+          {
+            "title": "Escuta ativa",
+            "blocks": [
+              {
+                "type": "text",
+                "content": { "html": "<p>Escutar ativamente é <strong>prestar atenção total</strong> ao que o cliente diz, sem interromper, e confirmar que entendeu antes de responder.</p>" }
+              },
+              {
+                "type": "process",
+                "content": {
+                  "introTitle": "Escuta ativa em 4 passos",
+                  "introHtml": "<p>Use esta sequência sempre que um cliente trouxer um problema.</p>",
+                  "steps": [
+                    { "title": "Ouça sem interromper", "html": "<p>Deixe o cliente terminar. Interromper passa a impressão de pressa.</p>" },
+                    { "title": "Confirme o que entendeu", "html": "<p>Repita com suas palavras: <em>“Então o pedido chegou sem o refrigerante, certo?”</em></p>" },
+                    { "title": "Reconheça o incômodo", "html": "<p>Mostre empatia: <em>“Entendo a frustração, sinto muito por isso.”</em></p>" },
+                    { "title": "Proponha uma solução", "html": "<p>Ofereça uma saída concreta e com prazo claro.</p>" }
+                  ],
+                  "summaryTitle": "Resumo",
+                  "summaryHtml": "<p>Ouvir, confirmar, reconhecer e resolver. Nessa ordem.</p>"
+                }
+              },
+              {
+                "type": "sorting",
+                "content": {
+                  "prompt": "<p>Coloque os passos da escuta ativa na ordem correta.</p>",
+                  "items": [
+                    { "text": "Ouvir sem interromper" },
+                    { "text": "Confirmar o que entendeu" },
+                    { "text": "Reconhecer o incômodo" },
+                    { "text": "Propor uma solução" }
+                  ],
+                  "feedbackCorrect": "Sequência correta!",
+                  "feedbackIncorrect": "Quase. Lembre: primeiro ouvir, por último resolver."
+                }
+              },
+              {
+                "type": "flashcards",
+                "content": {
+                  "cards": [
+                    { "front": "Empatia", "back": "Reconhecer o sentimento do cliente antes de explicar ou justificar." },
+                    { "front": "Paráfrase", "back": "Repetir com suas palavras o que o cliente disse, para confirmar o entendimento." },
+                    { "front": "Prazo claro", "back": "Informar quando a solução acontece, mesmo que não seja imediata." }
+                  ]
+                }
+              },
+              { "type": "gate", "content": { "label": "Continuar", "lockedMessage": "Conclua a atividade acima para continuar." } },
+              {
+                "type": "multiple-choice",
+                "content": {
+                  "question": "<p>O cliente diz: “Pedi sem cebola e veio com cebola.” Qual é a melhor primeira resposta?</p>",
+                  "options": [
+                    { "text": "“Entendi: o seu prato veio com cebola, mesmo pedindo sem. Sinto muito, vou resolver agora.”", "correct": true, "feedback": "Você confirmou o problema e reconheceu o incômodo antes de agir." },
+                    { "text": "“Deve ter sido um erro da cozinha.”", "correct": false, "feedback": "Transferir a culpa não resolve e aumenta a frustração." },
+                    { "text": "“É só tirar a cebola.”", "correct": false, "feedback": "Minimizar o problema passa a impressão de descaso." }
+                  ],
+                  "feedbackCorrect": "Mandou bem! Confirmar e reconhecer vem antes de resolver.",
+                  "feedbackIncorrect": "Pense nos passos da escuta ativa e tente de novo."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Resolvendo problemas",
+        "lessons": [
+          {
+            "title": "Tipos de reclamação",
+            "blocks": [
+              {
+                "type": "table",
+                "content": {
+                  "caption": "Reclamações mais comuns e primeira ação",
+                  "columns": [{ "label": "Reclamação" }, { "label": "Primeira ação" }, { "label": "Prazo" }],
+                  "rows": [
+                    { "cells": ["Pedido atrasado", "Informar o novo prazo", "Imediato"] },
+                    { "cells": ["Item faltando", "Enviar o item ou estornar", "Até 30 min"] },
+                    { "cells": ["Pedido errado", "Refazer o pedido", "Até 40 min"] }
+                  ]
+                }
+              },
+              {
+                "type": "matching",
+                "content": {
+                  "prompt": "<p>Associe cada situação à ação mais adequada.</p>",
+                  "pairs": [
+                    { "left": "Pedido atrasado", "right": "Avisar o cliente com novo prazo" },
+                    { "left": "Item faltando", "right": "Enviar o item ou oferecer estorno" },
+                    { "left": "Pedido errado", "right": "Refazer o pedido com prioridade" }
+                  ],
+                  "feedbackCorrect": "Perfeito! Cada problema tem uma resposta clara.",
+                  "feedbackIncorrect": "Algumas associações não estão corretas. Confira a tabela acima."
+                }
+              },
+              {
+                "type": "accordion",
+                "content": {
+                  "items": [
+                    { "title": "E se o cliente estiver muito irritado?", "html": "<p>Mantenha o tom calmo, não leve para o pessoal e foque na solução.</p>" },
+                    { "title": "Quando chamar o gerente?", "html": "<p>Quando a solução sair da sua alçada ou o cliente pedir.</p>" }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "Na prática",
+            "blocks": [
+              {
+                "type": "scenario",
+                "content": {
+                  "title": "Pedido atrasado no delivery",
+                  "intro": "Um cliente liga porque o pedido está 40 minutos atrasado. Tome as decisões.",
+                  "startSceneId": "inicio",
+                  "scenes": [
+                    {
+                      "id": "inicio",
+                      "title": "O cliente liga irritado",
+                      "html": "<p>“Já faz quase uma hora que pedi e nada chegou!”</p>",
+                      "choices": [
+                        { "text": "Peço desculpas e verifico o status do pedido na hora", "feedback": "Agir rápido mostra que você leva o problema a sério.", "target": "verifica" },
+                        { "text": "Digo que é horário de pico e todos estão atrasados", "feedback": "Justificar sem resolver aumenta a irritação.", "target": "escala" }
+                      ]
+                    },
+                    {
+                      "id": "verifica",
+                      "title": "O pedido saiu há 5 minutos",
+                      "html": "<p>O entregador já está a caminho. O que você faz?</p>",
+                      "choices": [
+                        { "text": "Informo o prazo real e ofereço um cupom pelo transtorno", "feedback": "Transparência e um gesto de cuidado recuperam a experiência.", "target": "sucesso" },
+                        { "text": "Digo que chega já, sem dar prazo", "feedback": "Promessa vaga gera nova ligação.", "target": "neutro" }
+                      ]
+                    },
+                    { "id": "sucesso", "title": "Cliente satisfeito", "html": "<p>O cliente agradece a transparência e faz um novo pedido na semana seguinte.</p>", "outcome": "success", "choices": [] },
+                    { "id": "neutro", "title": "Cliente desconfiado", "html": "<p>O pedido chega, mas o cliente liga mais uma vez antes disso.</p>", "outcome": "neutral", "choices": [] },
+                    { "id": "escala", "title": "Cliente pede o gerente", "html": "<p>O cliente se sente ignorado e a situação escala.</p>", "outcome": "failure", "choices": [] }
+                  ]
+                }
+              },
+              {
+                "type": "open-question",
+                "content": {
+                  "question": "<p>Lembre de uma reclamação que você atendeu. O que faria diferente hoje?</p>",
+                  "placeholder": "Escreva sua resposta…",
+                  "modelAnswer": "<p>Uma boa resposta cita pelo menos um passo da escuta ativa e uma ação concreta com prazo.</p>"
+                }
+              },
+              {
+                "type": "quote",
+                "content": { "text": "Uma reclamação bem resolvida vale mais do que um cliente que nunca reclamou.", "author": "Princípio do atendimento", "role": "" }
+              },
+              {
+                "type": "performance",
+                "settings": { "scope": "course" },
+                "content": { "title": "Seu desempenho no treinamento" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {}
+}

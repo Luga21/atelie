@@ -1,6 +1,6 @@
 /**
  * Identidade Saipos (Brandbook 2026) aplicada à experiência de aprendizagem.
- * Usada pela gamificação do player; o editor do Ateliê mantém a própria identidade.
+ * Usada pela gamificação do player; o editor do Saipos Kitchen mantém a própria identidade.
  */
 import type { CSSProperties } from "react";
 import { SAIPOS_ASSETS, type SaiposAsset } from "./assets.generated";
