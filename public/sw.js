@@ -1,5 +1,5 @@
 /*
- * Service worker do Ateliê.
+ * Service worker do Saipos Kitchen.
  * Estratégia "rede primeiro": sempre busca a versão mais nova publicada e guarda uma cópia;
  * sem conexão, usa a cópia. Assim o app abre offline depois do primeiro uso, sem nunca
  * prender o time numa versão antiga. Os treinamentos NÃO passam por aqui (ficam no IndexedDB).

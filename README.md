@@ -1,4 +1,4 @@
-# Ateliê
+# Saipos Kitchen
 
 Ferramenta de autoria de treinamentos e-learning: editor visual baseado em blocos, temas
 personalizáveis, player responsivo e exportação em HTML independente, SCORM 1.2/2004 e JSON.
@@ -7,7 +7,7 @@ personalizáveis, player responsivo e exportação em HTML independente, SCORM 1
 
 1. Acesse o endereço publicado: `https://<conta>.github.io/<repositório>/`.
 2. **Instale como aplicativo** (recomendado): no Edge ou no Chrome, clique no ícone de instalar na barra de
-   endereço (ou menu ⋯ → *Aplicativos* → *Instalar Ateliê*). O app ganha ícone na área de trabalho e no menu
+   endereço (ou menu ⋯ → *Aplicativos* → *Instalar Saipos Kitchen*). O app ganha ícone na área de trabalho e no menu
    Iniciar, abre em janela própria e funciona offline.
 3. Os treinamentos ficam salvos **neste computador, neste navegador**:
    - fechar o navegador ou desligar o computador não apaga nada; o salvamento é automático;

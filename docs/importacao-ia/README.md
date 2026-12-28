@@ -1,6 +1,6 @@
-# Gerar cursos com IA (Toqan → Ateliê)
+# Gerar cursos com IA (Toqan → Saipos Kitchen)
 
-Fluxo: **documento (Word/PDF) → agente na Toqan → JSON → Importar no Ateliê → revisar no editor.**
+Fluxo: **documento (Word/PDF) → agente na Toqan → JSON → Importar no Saipos Kitchen → revisar no editor.**
 
 ## Arquivos desta pasta
 | Arquivo | Para quê |
@@ -14,7 +14,7 @@ Os nomes dos menus podem variar na Toqan; o importante é o conteúdo de cada ca
 
 Os arquivos prontos para a Toqan estão em [`toqan/`](toqan/):
 
-1. Crie um agente com o nome **Gerador de cursos Ateliê**.
+1. Crie um agente com o nome **Assistente de Cozinha**.
 2. Nas **instruções** (prompt de sistema), cole todo o conteúdo de [`toqan/instrucoes-agente.txt`](toqan/instrucoes-agente.txt) (~12 mil caracteres).
    Esse arquivo já combina o prompt com o contrato completo. O contrato fica nas instruções, e não como anexo,
    porque anexos costumam ser consultados só em trechos, e o agente precisa das regras inteiras.
@@ -30,9 +30,9 @@ Os arquivos prontos para a Toqan estão em [`toqan/`](toqan/):
 1. Envie o documento ao agente, por exemplo: *"Gere o curso a partir deste documento."*
    - Pode orientar: *"público: atendentes novos"*, *"inclua um cenário sobre reclamação de delivery"*, *"no máximo 3 módulos"*.
 2. Leia as **Notas para o autor** que o agente escreve antes do JSON.
-3. Copie a resposta inteira. Não precisa recortar só o JSON: o Ateliê ignora o texto ao redor e as cercas de código.
+3. Copie a resposta inteira. Não precisa recortar só o JSON: o Saipos Kitchen ignora o texto ao redor e as cercas de código.
 
-## 3. Importar no Ateliê
+## 3. Importar no Saipos Kitchen
 1. No painel: **Importar → Colar JSON…**, cole e clique em **Importar**.
    - Se o agente devolver um arquivo `.json`, use **Importar → Arquivo JSON…**.
 2. O **relatório de importação** mostra o que entrou (módulos, aulas e blocos por tipo) e os **pontos para revisar**, como atividade sem resposta correta, mídia pendente ou cenário sem final positivo.

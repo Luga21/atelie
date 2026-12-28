@@ -1,6 +1,6 @@
 # Contrato de importação — formato `atelie-course` v1
 
-Referência do JSON que o Ateliê importa (**Painel → Importar → Arquivo JSON… / Colar JSON…**).
+Referência do JSON que o Saipos Kitchen importa (**Painel → Importar → Arquivo JSON… / Colar JSON…**).
 Destinado a agentes de IA e a quem gera cursos fora da ferramenta. Um exemplo completo e válido está em
 [`exemplo.course.json`](exemplo.course.json).
 

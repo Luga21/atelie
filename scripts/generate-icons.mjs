@@ -46,10 +46,12 @@ function encodePng(w, h, rgba) {
 }
 
 /* ------------------------------------------------- Geometria do logo */
-// Letra "A" do logo, no sistema 32×32 do SVG original (preenchimento par-ímpar).
+// Letra "K" do logo, no sistema 32×32 do SVG original (preenchimento par-ímpar).
 const LETTER = [
-  [[9, 22.5], [15.2, 9], [16.8, 9], [23, 22.5], [19.9, 22.5], [18.6, 19.5], [13.4, 19.5], [12.1, 22.5]],
-  [[14.4, 16.9], [17.6, 16.9], [16, 13.1]],
+  [
+    [10.5, 9], [13.5, 9], [13.5, 14.4], [18.6, 9], [22.3, 9], [16.8, 15.1],
+    [22.6, 22.5], [18.9, 22.5], [14.9, 17.2], [13.5, 18.7], [13.5, 22.5], [10.5, 22.5],
+  ],
 ];
 const FROM = [0x9a, 0x85, 0xff];
 const TO = [0x55, 0x36, 0xd6];

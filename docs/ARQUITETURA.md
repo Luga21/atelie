@@ -1,4 +1,4 @@
-# Ateliê — Documentação técnica
+# Saipos Kitchen — Documentação técnica
 
 Plataforma standalone de autoria de treinamentos e-learning baseada em blocos.
 Este documento descreve a arquitetura, as decisões técnicas e como estender o sistema.
@@ -225,7 +225,7 @@ Os commits ao LMS ficam agrupados em 800 ms. Ao sair (`pagehide`/`beforeunload`)
 
 ## 9.1 Gamificação na identidade Saipos
 
-A experiência de aprendizagem tem uma camada de conquistas na identidade da Saipos (Brandbook 2026). O editor do Ateliê não muda.
+A experiência de aprendizagem tem uma camada de conquistas na identidade da Saipos (Brandbook 2026). O editor do Saipos Kitchen não muda.
 
 **Configuração por curso:** `course.gamification = { enabled, sound }`, no painel Treinamento → *Experiência do aluno*. Vem ligada por padrão. O tema pronto **Saipos** (Mirtilo, Curaçao, Chantilly; Iquost e Roboto) aplica a marca também ao conteúdo, mas é opcional e independente da gamificação.
 
