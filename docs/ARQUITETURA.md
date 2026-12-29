@@ -137,6 +137,8 @@ A View recebe `update(recipe, coalesceKey?)` apenas no editor.
 
 Blocos que o aluno "responde" declaram `scoring` na definição — é isso que os inclui no progresso, no `performance` e na verificação do `gate`. `maxScore` 0 significa "conta como concluída, sem nota".
 
+Blocos que o aluno só "explora" declaram `exploration.items` (ids dos itens a abrir), hoje apenas o `hotspots`. O `gate` exige todos os itens abertos, mas o bloco não entra em nota, nozes nem no `performance`. O que foi aberto é reportado pelo mesmo `ActivityReporter`, com `attempts` 0 e `passed` falso, e por isso é restaurado ao voltar à aula e no SCORM.
+
 **Etapas com desbloqueio:** a `LessonPage` renderiza os blocos só até o primeiro `gate` ainda fechado (inclusive). A aula só pode ser concluída (sentinela de fim e rodapé de navegação) depois de liberar todas as etapas. As etapas liberadas ficam em `ProgressState.unlockedGates`. As primitivas `EditableText` e `RichText` viram áreas `contentEditable` em `mode="edit"` e conteúdo estático em `mode="view"`.
 
 ### Como adicionar um novo tipo de bloco
@@ -222,6 +224,7 @@ Os commits ao LMS ficam agrupados em 800 ms. Ao sair (`pagehide`/`beforeunload`)
 - **HTML** (`export/html.ts`): zip com `index.html`, `assets/player.js|css`, `data/course.js` e `media/*`. Os dados vão em `.js` (não `.json`) para funcionar abrindo o `index.html` direto do disco (`file://`). O HTML é serializado com escape seguro para `<script>`.
 - **SCORM 1.2 / 2004** (`export/scorm.ts`): o mesmo pacote HTML com `__EXPORT_TARGET__` SCORM e `imsmanifest.xml` na raiz (ver seção 8). A nota mínima fica em Treinamento → LMS (SCORM).
 - Todo texto rico é sanitizado ao editar **e** ao renderizar (`core/richtext/sanitize.ts`).
+- **Campos curtos** (títulos, subtítulos, legendas, alternativas…) aceitam formatação de trecho: negrito, itálico, sublinhado e tachado (`core/richtext/inline.ts`). O valor é texto puro enquanto não há formatação e vira HTML restrito quando há, sem mudar a versão dos blocos. Ao exibir um campo de `EditableText`, use `InlineText`; em `aria-label`, `alt`, listas e metadados, use `inlineToText`. Os títulos do curso e da aula são sempre texto puro (`plain`).
 
 ## 9.1 Gamificação na identidade Saipos
 

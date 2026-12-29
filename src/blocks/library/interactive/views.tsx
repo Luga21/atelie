@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { uid } from "@/core/model/ids";
-import { EditableText, RichText } from "../../common/Editable";
+import { inlineToText } from "@/core/richtext/inline";
+import { EditableText, InlineText, RichText } from "../../common/Editable";
 import { MediaImage } from "../../common/Media";
 import type { BlockViewProps } from "../../engine/context";
 import type {
@@ -45,7 +46,7 @@ export function AccordionView({ block, mode, update }: BlockViewProps<AccordionC
               </div>
             ) : (
               <button type="button" className="cr-acc-head" aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(item.id)}>
-                <span className="cr-acc-title">{item.title}</span>
+                <InlineText className="cr-acc-title" value={item.title} />
                 <Chevron open={isOpen} />
               </button>
             )}
@@ -101,7 +102,7 @@ export function TabsView({ block, mode, update }: BlockViewProps<TabsContent, Ta
           ) : (
             <button key={t.id} id={`${baseId}-tab-${t.id}`} type="button" role="tab" aria-selected={selected} tabIndex={selected ? 0 : -1}
               aria-controls={`${baseId}-panel`} className={`cr-tab ${selected ? "is-active" : ""}`} onClick={() => setActiveId(t.id)}>
-              {t.title}
+              <InlineText value={t.title} />
             </button>
           );
         })}
@@ -116,7 +117,7 @@ export function TabsView({ block, mode, update }: BlockViewProps<TabsContent, Ta
       {active && (
         <div className="cr-tabpanel" role="tabpanel" id={`${baseId}-panel`} key={active.id}>
           {s.showImages && (
-            <MediaImage media={active.media} alt={active.title} mode={mode} className="cr-tab-img"
+            <MediaImage media={active.media} alt={inlineToText(active.title)} mode={mode} className="cr-tab-img"
               onUpload={(m) => update?.((d) => { d.content.items[activeIndex].media = m; })} />
           )}
           <RichText html={active.html} editable={edit} placeholder="Conteúdo da aba…"
@@ -168,16 +169,16 @@ export function FlashcardsView({ block, mode, update }: BlockViewProps<Flashcard
     return (
       <button key={c.id} type="button" className={`cr-flashcard h-${s.height} ${isFlipped ? "is-flipped" : ""}`}
         onClick={() => setFlipped((f) => ({ ...f, [c.id]: !f[c.id] }))}
-        aria-label={isFlipped ? `Verso: ${c.back}` : `Frente: ${c.front}. Clique para virar.`}>
+        aria-label={isFlipped ? `Verso: ${inlineToText(c.back)}` : `Frente: ${inlineToText(c.front)}. Clique para virar.`}>
         <span className="cr-flash-inner">
           <span className={`cr-flash-face is-front is-${s.frontStyle}`} aria-hidden={isFlipped}>
             <MediaImage media={c.frontMedia} alt="" mode="view" className="cr-flash-img" />
-            <span className="cr-flash-text">{c.front}</span>
+            <InlineText className="cr-flash-text" value={c.front} />
             <span className="cr-flash-hint">Clique para virar ↻</span>
           </span>
           <span className="cr-flash-face is-back" aria-hidden={!isFlipped}>
             <MediaImage media={c.backMedia} alt="" mode="view" className="cr-flash-img" />
-            <span className="cr-flash-text">{c.back}</span>
+            <InlineText className="cr-flash-text" value={c.back} />
           </span>
         </span>
       </button>
@@ -222,7 +223,7 @@ export function ProcessView({ block, mode, update }: BlockViewProps<ProcessConte
         <ol className="cr-process-track" aria-label="Etapas">
           {c.steps.map((st, i) => (
             <li key={st.id} className={i === pos ? "is-current" : i < pos ? "is-done" : ""}>
-              <button type="button" onClick={() => setPos(i)} aria-current={i === pos ? "step" : undefined} aria-label={`Etapa ${i + 1}: ${st.title}`}>
+              <button type="button" onClick={() => setPos(i)} aria-current={i === pos ? "step" : undefined} aria-label={`Etapa ${i + 1}: ${inlineToText(st.title)}`}>
                 {s.numbered ? i + 1 : ""}
               </button>
             </li>
@@ -247,7 +248,7 @@ export function ProcessView({ block, mode, update }: BlockViewProps<ProcessConte
             <EditableText as="h3" className="cr-h" value={step.title} editable={edit} placeholder="Título da etapa"
               onChange={(v) => set((d) => { d.steps[pos].title = v; }, `${block.id}:st:${step.id}`)} />
             {(step.media || edit) && (
-              <MediaImage media={step.media} alt={step.title} mode={mode} className="cr-process-img"
+              <MediaImage media={step.media} alt={inlineToText(step.title)} mode={mode} className="cr-process-img"
                 onUpload={(m) => set((d) => { d.steps[pos].media = m; })} placeholderLabel="Imagem da etapa (opcional)" />
             )}
             <RichText html={step.html} editable={edit} placeholder="Descrição da etapa…"

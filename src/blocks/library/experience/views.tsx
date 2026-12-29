@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { uid } from "@/core/model/ids";
-import { EditableText, RichText } from "../../common/Editable";
+import { inlineToText } from "@/core/richtext/inline";
+import { EditableText, InlineText, RichText } from "../../common/Editable";
 import { MediaImage } from "../../common/Media";
 import { useActivityReporter, useLessonScope, type BlockViewProps } from "../../engine/context";
 import {
@@ -26,7 +27,7 @@ function ScenarioEditor({ block, update }: BlockViewProps<ScenarioContent, Scena
   const index = Math.max(0, c.scenes.findIndex((s) => s.id === sceneId));
   const scene = c.scenes[index];
   const set = (fn: (d: ScenarioContent) => void, key?: string) => update?.((d) => fn(d.content), key);
-  const sceneName = (s: ScenarioScene, i: number) => `${i + 1}. ${s.title || "Sem título"}`;
+  const sceneName = (s: ScenarioScene, i: number) => `${i + 1}. ${inlineToText(s.title) || "Sem título"}`;
 
   return (
     <div className="cr-scenario is-editing">
@@ -150,8 +151,8 @@ function ScenarioPlayer({ block }: BlockViewProps<ScenarioContent, ScenarioSetti
     return (
       <div className="cr-scenario">
         <span className="cr-eyebrow">Cenário interativo</span>
-        <h3 className="cr-h">{c.title}</h3>
-        {c.intro && <p className="cr-scenario-intro">{c.intro}</p>}
+        <InlineText as="h3" className="cr-h" value={c.title} />
+        {c.intro && <InlineText as="p" className="cr-scenario-intro" value={c.intro} />}
         {attempts > 0 && <p className="cr-feedback-meta">Você já percorreu este cenário {attempts}×. Experimente outros caminhos.</p>}
         <div className="cr-quiz-actions">
           <button type="button" className="cr-btn" onClick={() => goTo(c.startSceneId, [])} disabled={!c.scenes.length}>Iniciar cenário →</button>
@@ -167,13 +168,13 @@ function ScenarioPlayer({ block }: BlockViewProps<ScenarioContent, ScenarioSetti
       <div className="cr-scene-card is-player" key={sceneId} aria-live="polite">
         {outcome && <span className={`cr-outcome-badge is-${outcome}`}>{OUTCOME[outcome].icon} {OUTCOME[outcome].label}</span>}
         {scene?.media && <MediaImage media={scene.media} alt="" mode="view" className="cr-scene-img" />}
-        {scene && <h4 className="cr-h">{scene.title}</h4>}
+        {scene && <InlineText as="h4" className="cr-h" value={scene.title} />}
         {scene && <RichText html={scene.html} editable={false} />}
         {!scene && <p>Fim do cenário.</p>}
 
         {pending ? (
           <div className="cr-feedback is-neutral" role="status">
-            <p>{pending.feedback}</p>
+            <InlineText as="p" value={pending.feedback} />
             <div className="cr-quiz-actions">
               <button type="button" className="cr-btn" onClick={() => goTo(pending.target, path)}>Continuar →</button>
             </div>
@@ -189,7 +190,7 @@ function ScenarioPlayer({ block }: BlockViewProps<ScenarioContent, ScenarioSetti
                     if (s.showFeedback && ch.feedback.trim()) setPending({ feedback: ch.feedback, target: ch.target });
                     else goTo(ch.target, nextPath);
                   }}>
-                    <span>{ch.text}</span><span aria-hidden>→</span>
+                    <InlineText value={ch.text} /><span aria-hidden>→</span>
                   </button>
                 </li>
               ))}
@@ -205,7 +206,7 @@ function ScenarioPlayer({ block }: BlockViewProps<ScenarioContent, ScenarioSetti
               <ol>
                 {path.map((id) => {
                   const ch = c.scenes.flatMap((x) => x.choices).find((x) => x.id === id);
-                  return <li key={id}>{ch?.text}</li>;
+                  return <InlineText key={id} as="li" value={ch?.text ?? ""} />;
                 })}
               </ol>
             </details>
@@ -235,7 +236,7 @@ export function GateView({ block, mode, update }: BlockViewProps<GateContent, Ga
             <EditableText as="p" className="cr-gate-msg" value={c.lockedMessage} editable placeholder="Mensagem enquanto bloqueado"
               onChange={(v) => update?.((d) => { d.content.lockedMessage = v; }, `${block.id}:msg`)} />
           )}
-          <p className="cr-edit-hint">Para o aluno, o conteúdo abaixo fica oculto até {s.requireActivities ? "concluir as atividades acima e " : ""}clicar no botão.</p>
+          <p className="cr-edit-hint">Para o aluno, o conteúdo abaixo fica oculto até {s.requireActivities ? "concluir as atividades, explorar os marcadores de imagem acima e " : ""}clicar no botão.</p>
         </div>
         <span className="cr-gate-line" />
       </div>
@@ -246,15 +247,18 @@ export function GateView({ block, mode, update }: BlockViewProps<GateContent, Ga
     return <div className="cr-gate is-open" aria-hidden><span className="cr-gate-line" /></div>;
   }
   const pending = s.requireActivities ? scope.activitiesBefore(block.id).filter((id) => !reporter?.get(id)?.completed) : [];
-  const locked = pending.length > 0;
+  const unexplored = s.requireActivities ? scope.pendingExplorationsBefore(block.id) : [];
+  const pendingCount = pending.length + unexplored.length;
+  const locked = pendingCount > 0;
   return (
     <div className="cr-gate">
       <span className="cr-gate-line" />
       <div className="cr-gate-center">
         <button type="button" className="cr-btn" disabled={locked} onClick={() => scope.unlock(block.id)}>
-          {locked ? "🔒 " : ""}{c.label || "Continuar"} {!locked && "↓"}
+          <span>{locked ? "🔒 " : ""}<InlineText value={c.label || "Continuar"} /> {!locked && "↓"}</span>
         </button>
-        {locked && <p className="cr-gate-msg">{c.lockedMessage} ({pending.length} pendente{pending.length > 1 ? "s" : ""})</p>}
+        {locked && <p className="cr-gate-msg"><InlineText value={c.lockedMessage} /> ({pendingCount} pendente{pendingCount > 1 ? "s" : ""})</p>}
+        {unexplored.length > 0 && <p className="cr-gate-msg">Abra todos os marcadores {unexplored.length > 1 ? "das imagens" : "da imagem"} acima.</p>}
       </div>
       <span className="cr-gate-line" />
     </div>
@@ -306,11 +310,11 @@ export function PerformanceView({ block, mode, update }: BlockViewProps<Performa
 
   return (
     <div className={`cr-perf ${tone}`} aria-live="polite">
-      <h3 className="cr-h">{c.title}</h3>
+      <InlineText as="h3" className="cr-h" value={c.title} />
       <div className="cr-perf-body">
         <Ring pct={pct} />
         <div className="cr-perf-stats">
-          <p className="cr-perf-message">{message}</p>
+          <InlineText as="p" className="cr-perf-message" value={message} />
           <dl>
             <div><dt>Respondidas</dt><dd>{results.length} de {ids.length}</dd></div>
             {max > 0 && <div><dt>Pontos</dt><dd>{Math.round(score * 100) / 100} de {max}</dd></div>}

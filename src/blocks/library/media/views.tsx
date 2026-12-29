@@ -2,7 +2,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { uid } from "@/core/model/ids";
 import type { MediaRef } from "@/core/model/types";
-import { EditableText } from "../../common/Editable";
+import { EditableText, InlineText } from "../../common/Editable";
 import { Lightbox } from "../../common/Lightbox";
 import { MediaImage, UploadPlaceholder } from "../../common/Media";
 import { MediaResolverContext, useEditorServices, useMediaUrl, type BlockViewProps } from "../../engine/context";
@@ -92,7 +92,7 @@ export function GalleryView({ block, mode, update }: BlockViewProps<GalleryConte
             </>
           )}
         </div>
-        {s.showCaptions && cur.img.caption && <p className="cr-caption">{cur.img.caption}</p>}
+        {s.showCaptions && cur.img.caption && <InlineText as="p" className="cr-caption" value={cur.img.caption} />}
         {viewable.length > 1 && (
           <div className="cr-dots" role="tablist" aria-label="Imagens">
             {viewable.map((x, i) => (
@@ -113,7 +113,7 @@ export function GalleryView({ block, mode, update }: BlockViewProps<GalleryConte
           <button type="button" className="cr-gallery-btn" onClick={() => setOpen(i)} aria-label={`Ampliar ${x.img.alt || `imagem ${i + 1}`}`}>
             <img src={x.url!} alt={x.img.alt} className="cr-gallery-img" loading="lazy" />
           </button>
-          {s.showCaptions && x.img.caption && <figcaption className="cr-caption">{x.img.caption}</figcaption>}
+          {s.showCaptions && x.img.caption && <InlineText as="figcaption" className="cr-caption" value={x.img.caption} />}
         </figure>
       ))}
       {open !== null && <Lightbox items={lightboxItems} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}

@@ -6,9 +6,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "@/blocks/definitions";
 import { BlockRenderer } from "@/blocks/BlockRenderer";
+import { InlineText } from "@/blocks/common/Editable";
 import { getBlockDefinition } from "@/blocks/engine/registry";
 import {
-  ActivityReporterContext, LessonScopeContext, MediaResolverContext, useMediaUrl, type ActivityReporter, type ActivityResult,
+  ActivityReporterContext, exploredItems, LessonScopeContext, MediaResolverContext, useMediaUrl, type ActivityReporter, type ActivityResult,
   type LessonScope, type MediaResolver,
 } from "@/blocks/engine/context";
 import { flatLessons, moduleLabel } from "@/core/model/operations";
@@ -219,7 +220,7 @@ export function CoursePlayer({ course, resolver, progress, embedded, startLesson
                   <main className="cp-main">
                     {view.kind === "lesson" ? (
                       <LessonPage key={view.id} course={course} lessonId={view.id} lessons={lessons} onNavigate={go} onComplete={markComplete}
-                        unlockedGates={state.unlockedGates}
+                        activities={state.activities} unlockedGates={state.unlockedGates}
                         onUnlock={(id) => commit((s) => (s.unlockedGates.includes(id) ? s : { ...s, unlockedGates: [...s.unlockedGates, id] }))} />
                     ) : gx.api.enabled ? (
                       <CourseCelebration course={course} state={state} outcome={computeOutcome(course, state)} nuts={nuts} onRestart={restart} onReview={review} />
@@ -254,13 +255,13 @@ function Cover({ course, state, lessonsTotal, onStart }: {
         {image && <img className="cp-cover-media" src={image} alt="" />}
         <div className="cp-cover-shade" />
         <div className="cp-cover-content">
-          {course.cover.eyebrow && <span className="cr-eyebrow">{course.cover.eyebrow}</span>}
+          {course.cover.eyebrow && <InlineText className="cr-eyebrow" value={course.cover.eyebrow} />}
           <h1 className="cr-h">{course.title}</h1>
-          {course.description && <p className="cp-cover-desc">{course.description}</p>}
+          {course.description && <InlineText as="p" className="cp-cover-desc" value={course.description} />}
           <div className="cp-cover-actions">
             {first ? (
               <button type="button" className="cr-btn" onClick={() => onStart(resume ?? first.id)}>
-                {resume ? "Continuar de onde parei" : course.cover.buttonLabel || "Começar"} →
+                <span><InlineText value={resume ? "Continuar de onde parei" : course.cover.buttonLabel || "Começar"} /> →</span>
               </button>
             ) : (
               <span className="cp-cover-stats">Este treinamento ainda não possui aulas.</span>
@@ -296,12 +297,13 @@ function Cover({ course, state, lessonsTotal, onStart }: {
 }
 
 /* ------------------------------------------------------------------- Aula */
-function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, unlockedGates, onUnlock }: {
+function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, activities, unlockedGates, onUnlock }: {
   course: Course;
   lessonId: string;
   lessons: ReturnType<typeof flatLessons>;
   onNavigate: (v: View) => void;
   onComplete: (lessonId: string) => void;
+  activities: ProgressState["activities"];
   unlockedGates: string[];
   onUnlock: (gateId: string) => void;
 }) {
@@ -317,14 +319,22 @@ function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, unlocke
 
   const scope = useMemo<LessonScope>(() => {
     const lessonActivityIds = blocks.filter((b) => isActivity(b.type)).map((b) => b.id);
+    const blocksBefore = (id: string) => {
+      const end = blocks.findIndex((b) => b.id === id);
+      return blocks.slice(0, end < 0 ? blocks.length : end);
+    };
     const courseActivityIds = course.modules.flatMap((m) => m.lessons.flatMap((l) => l.blocks.filter((b) => isActivity(b.type)).map((b) => b.id)));
     return {
       lessonActivityIds,
       courseActivityIds,
-      activitiesBefore: (id) => {
-        const end = blocks.findIndex((b) => b.id === id);
-        return blocks.slice(0, end < 0 ? blocks.length : end).filter((b) => isActivity(b.type)).map((b) => b.id);
-      },
+      activitiesBefore: (id) => blocksBefore(id).filter((b) => isActivity(b.type)).map((b) => b.id),
+      pendingExplorationsBefore: (id) =>
+        blocksBefore(id)
+          .filter((b) => {
+            const items = getBlockDefinition(b.type)?.exploration?.items({ content: b.content, settings: b.settings }) ?? [];
+            return exploredItems(items, activities[b.id]).length < items.length;
+          })
+          .map((b) => b.id),
       isUnlocked: (id) => unlockedGates.includes(id),
       unlock: (id) => {
         onUnlock(id);
@@ -332,7 +342,7 @@ function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, unlocke
         requestAnimationFrame(() => document.querySelector(`[data-after-gate="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
       },
     };
-  }, [blocks, course, unlockedGates, onUnlock]);
+  }, [blocks, course, activities, unlockedGates, onUnlock]);
 
   // A aula é concluída quando o aluno chega ao fim do conteúdo (com todas as etapas liberadas),
   // depois de um tempo mínimo na aula — evita "concluir" aulas curtas no instante em que abrem.
@@ -402,7 +412,7 @@ function Completion({ course, state, onRestart, onReview }: {
   onReview: () => void;
 }) {
   const outcome = computeOutcome(course, state);
-  const answered = Object.keys(state.activities).length;
+  const answered = Object.values(state.activities).filter((a) => a.attempts > 0).length;
   return (
     <section className="cp-complete">
       <div className="cp-complete-badge">✓</div>

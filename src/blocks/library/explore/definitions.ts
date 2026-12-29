@@ -47,6 +47,8 @@ export const hotspotsBlock: BlockDefinition<HotspotsContent, HotspotsSettings> =
     },
     settings: { markerStyle: "numbered", pulse: true, trackProgress: true },
   }),
+  // Sem imagem o bloco não aparece para o aluno, então não há o que exigir.
+  exploration: { items: ({ content }) => (content.media ? content.markers.map((m) => m.id) : []) },
 };
 
 /* ---------------------------------------------------------- Linha do tempo */

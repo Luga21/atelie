@@ -4,7 +4,8 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, TouchSensor, 
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { uid } from "@/core/model/ids";
-import { EditableText, RichText } from "../../common/Editable";
+import { inlineToText } from "@/core/richtext/inline";
+import { EditableText, InlineText, RichText } from "../../common/Editable";
 import { useActivityReporter, type BlockViewProps } from "../../engine/context";
 import {
   evaluateMatching, type MatchingContent, type MatchingSettings, type OpenQuestionContent, type OpenQuestionSettings,
@@ -35,7 +36,7 @@ function GradedFeedback({ correct, exhausted, message, attempts, maxAttempts, de
   return (
     <div className={`cr-feedback ${correct ? "is-correct" : "is-incorrect"}`} role="status">
       <strong>{correct ? "Correto" : exhausted ? "Resposta incorreta" : "Ainda não"}</strong>
-      <p>{message}</p>
+      <InlineText as="p" value={message} />
       {detail && <p className="cr-feedback-meta">{detail}</p>}
       {maxAttempts > 0 && !correct && <p className="cr-feedback-meta">Tentativa {attempts} de {maxAttempts}</p>}
     </div>
@@ -157,9 +158,9 @@ function MatchingPlayer({ block }: BlockViewProps<MatchingContent, MatchingSetti
                   className={`cr-match-item ${isPicked("left", p.id) ? "is-picked" : ""} ${linked ? `is-linked c${colorOf(p.id)}` : ""} ${state}`}
                   onClick={() => clickLeft(p.id)}>
                   <span className="cr-match-badge">{i + 1}</span>
-                  <span className="cr-match-label">{p.left}</span>
+                  <InlineText className="cr-match-label" value={p.left} />
                 </button>
-                {reveal && linked !== p.id && <span className="cr-match-answer">Correto: {p.right}</span>}
+                {reveal && linked !== p.id && <span className="cr-match-answer">Correto: <InlineText value={p.right} /></span>}
               </li>
             );
           })}
@@ -175,7 +176,7 @@ function MatchingPlayer({ block }: BlockViewProps<MatchingContent, MatchingSetti
                   className={`cr-match-item is-right-col ${isPicked("right", p.id) ? "is-picked" : ""} ${leftId ? `is-linked c${colorOf(leftId)}` : ""} ${state}`}
                   onClick={() => clickRight(p.id)}>
                   <span className="cr-match-badge">{leftIndex >= 0 ? leftIndex + 1 : ""}</span>
-                  <span className="cr-match-label">{p.right}</span>
+                  <InlineText className="cr-match-label" value={p.right} />
                 </button>
               </li>
             );
@@ -234,9 +235,9 @@ function SortableRow({ id, text, index, total, state, locked, onMove }: {
   return (
     <li ref={s.setNodeRef} style={{ transform: CSS.Translate.toString(s.transform), transition: s.transition }}
       className={`cr-sort-item is-player ${s.isDragging ? "is-dragging" : ""} ${state}`}>
-      <button type="button" className="cr-sort-handle" aria-label={`Arrastar: ${text}`} disabled={locked} {...s.attributes} {...s.listeners}>⋮⋮</button>
+      <button type="button" className="cr-sort-handle" aria-label={`Arrastar: ${inlineToText(text)}`} disabled={locked} {...s.attributes} {...s.listeners}>⋮⋮</button>
       <span className="cr-match-badge">{index + 1}</span>
-      <span className="cr-option-text">{text}</span>
+      <InlineText className="cr-option-text" value={text} />
       {!locked && (
         <span className="cr-sort-arrows">
           <button type="button" aria-label="Mover para cima" disabled={index === 0} onClick={() => onMove(index, index - 1)}>↑</button>
@@ -309,7 +310,7 @@ function SortingPlayer({ block }: BlockViewProps<SortingContent, SortingSettings
       {reveal && (
         <div className="cr-sort-answer">
           <strong>Ordem correta</strong>
-          <ol>{c.items.map((it) => <li key={it.id}>{it.text}</li>)}</ol>
+          <ol>{c.items.map((it) => <InlineText key={it.id} as="li" value={it.text} />)}</ol>
         </div>
       )}
       {submitted && (

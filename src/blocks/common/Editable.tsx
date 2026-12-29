@@ -5,6 +5,7 @@
  * sobrescrito quando o valor muda por fora, ex.: desfazer/refazer).
  */
 import { createElement, useLayoutEffect, useRef, type ElementType, type KeyboardEvent } from "react";
+import { inlineToHtml, isFormatted, readInline } from "@/core/richtext/inline";
 import { sanitizeHtml } from "@/core/richtext/sanitize";
 
 interface EditableTextProps {
@@ -16,6 +17,8 @@ interface EditableTextProps {
   placeholder?: string;
   /** Permite quebras de linha (Shift+Enter / Enter). */
   multiline?: boolean;
+  /** Sem negrito/itálico: para nomes usados também fora do conteúdo (título do curso e da aula). */
+  plain?: boolean;
 }
 
 function insertPlainText(e: React.ClipboardEvent) {
@@ -24,23 +27,33 @@ function insertPlainText(e: React.ClipboardEvent) {
   document.execCommand("insertText", false, text);
 }
 
-/** Texto simples editável (títulos, rótulos, opções). */
-export function EditableText({ value, onChange, editable, as = "span", className, placeholder, multiline }: EditableTextProps) {
+/** Exibe um campo de EditableText, com a formatação de trecho que o autor aplicou. */
+export function InlineText({ value, as = "span", className }: { value: string; as?: ElementType; className?: string }) {
+  if (!isFormatted(value)) return createElement(as, { className }, value);
+  return createElement(as, { className, dangerouslySetInnerHTML: { __html: inlineToHtml(value) } });
+}
+
+/** Texto curto editável (títulos, rótulos, opções), com formatação de trecho: ver core/richtext/inline. */
+export function EditableText({ value, onChange, editable, as = "span", className, placeholder, multiline, plain }: EditableTextProps) {
   const ref = useRef<HTMLElement>(null);
   const lastEmitted = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !editable) return;
-    if (value !== lastEmitted.current && el.innerText !== value) el.innerText = value;
+    if (value !== lastEmitted.current && readInline(el) !== value) {
+      if (isFormatted(value)) el.innerHTML = inlineToHtml(value, true);
+      else el.innerText = value;
+    }
     lastEmitted.current = value;
   }, [value, editable]);
 
   if (!editable) {
-    return createElement(as, { className }, value);
+    return <InlineText as={as} className={className} value={value} />;
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (plain && (e.ctrlKey || e.metaKey) && /^[biu]$/i.test(e.key)) e.preventDefault();
     if (e.key === "Enter" && !multiline) {
       e.preventDefault();
       (e.currentTarget as HTMLElement).blur();
@@ -55,10 +68,11 @@ export function EditableText({ value, onChange, editable, as = "span", className
     suppressContentEditableWarning: true,
     spellCheck: true,
     "data-placeholder": placeholder,
+    "data-rte": plain ? undefined : "inline",
     onKeyDown,
     onPaste: insertPlainText,
     onInput: (e: React.FormEvent<HTMLElement>) => {
-      const v = (e.currentTarget.innerText ?? "").replace(/\n$/, "");
+      const v = readInline(e.currentTarget);
       lastEmitted.current = v;
       onChange?.(v);
     },
@@ -95,14 +109,14 @@ export function RichText({ html, onChange, editable, className, placeholder }: R
       className={`cr-rich cr-editable ${className ?? ""}`}
       contentEditable
       suppressContentEditableWarning
-      data-rte=""
+      data-rte="block"
       data-placeholder={placeholder}
       onFocus={() => document.execCommand("defaultParagraphSeparator", false, "p")}
       onPaste={(e) => {
         e.preventDefault();
         const rich = e.clipboardData.getData("text/html");
         const plain = e.clipboardData.getData("text/plain");
-        if (rich) document.execCommand("insertHTML", false, sanitizeHtml(rich));
+        if (rich) document.execCommand("insertHTML", false, sanitizeHtml(rich, { keepWeight: false }));
         else document.execCommand("insertText", false, plain);
       }}
       onInput={(e) => {

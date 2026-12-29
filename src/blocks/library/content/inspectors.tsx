@@ -1,4 +1,5 @@
 "use client";
+import { inlineToText } from "@/core/richtext/inline";
 import { uid } from "@/core/model/ids";
 import { Field, ItemsField, MediaField, moveItem, Section, Segmented, TextField, ToggleField } from "../../editor-ui/fields";
 import type { BlockInspectorProps } from "../../editor-ui/types";
@@ -181,7 +182,7 @@ export function ColumnsInspector({ block, update }: BlockInspectorProps<ColumnsC
       {s.showImages && (
         <Section title="Imagens">
           {block.content.columns.slice(0, s.count).map((c, i) => (
-            <MediaField key={c.id} label={c.title || `Coluna ${i + 1}`} value={c.media} onChange={(m) => update((d) => { d.content.columns[i].media = m; })} />
+            <MediaField key={c.id} label={inlineToText(c.title) || `Coluna ${i + 1}`} value={c.media} onChange={(m) => update((d) => { d.content.columns[i].media = m; })} />
           ))}
         </Section>
       )}

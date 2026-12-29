@@ -1,3 +1,4 @@
+import { inlineToText } from "@/core/richtext/inline";
 import type { MediaRef } from "@/core/model/types";
 import { uid } from "@/core/model/ids";
 import type { BlockDefinition } from "../../engine/definition";
@@ -38,7 +39,7 @@ export function scenarioIssues(c: ScenarioContent): string[] {
   };
   walk(c.startSceneId);
   const orphan = c.scenes.filter((s) => !reachable.has(s.id));
-  if (orphan.length) issues.push(`Cenas sem caminho a partir do início: ${orphan.map((s) => s.title).join(", ")}.`);
+  if (orphan.length) issues.push(`Cenas sem caminho a partir do início: ${orphan.map((s) => inlineToText(s.title)).join(", ")}.`);
   if (!c.scenes.some((s) => s.choices.length === 0 && reachable.has(s.id))) {
     const endsByChoice = c.scenes.some((s) => s.choices.some((ch) => ch.target === END || !ids.has(ch.target)));
     if (!endsByChoice) issues.push("Nenhum caminho leva a um final.");

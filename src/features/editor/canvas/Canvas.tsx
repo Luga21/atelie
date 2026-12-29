@@ -77,7 +77,7 @@ function LessonCanvas() {
       <header className="cp-lesson-header" data-style={course.theme.layout.header}>
         <div className="cp-lesson-header-inner">
           <span className="cr-eyebrow">{ops.moduleLabel(module, moduleIndex)}</span>
-          <EditableText as="h1" className="cr-h" value={lesson.title} editable placeholder="Título da aula"
+          <EditableText as="h1" className="cr-h" value={lesson.title} editable plain placeholder="Título da aula"
             onChange={(v) => st.apply((d) => ops.renameLesson(d as Course, lesson.id, v), `lesson-title:${lesson.id}`)} />
           <p className="cp-lesson-meta">Aula {lessonNumber} de {flat.length}</p>
         </div>
@@ -159,7 +159,7 @@ function CoverEditor({ course }: { course: Course }) {
         <div className="cp-cover-content">
           <EditableText as="span" className="cr-eyebrow" value={course.cover.eyebrow} editable placeholder="Rótulo opcional (ex.: Onboarding 2026)"
             onChange={(v) => set((c) => { c.cover.eyebrow = v; }, "cover:eyebrow")} />
-          <EditableText as="h1" className="cr-h" value={course.title} editable placeholder="Título do treinamento"
+          <EditableText as="h1" className="cr-h" value={course.title} editable plain placeholder="Título do treinamento"
             onChange={(v) => set((c) => { c.title = v; }, "course:title")} />
           <EditableText as="p" className="cp-cover-desc" value={course.description} editable multiline placeholder="Descreva o que o aluno vai aprender…"
             onChange={(v) => set((c) => { c.description = v; }, "course:description")} />

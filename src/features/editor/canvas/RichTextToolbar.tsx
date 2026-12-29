@@ -4,24 +4,26 @@ import { createPortal } from "react-dom";
 import { Bold, Italic, Link2, List, ListOrdered, RemoveFormatting, Strikethrough, Underline, Unlink } from "lucide-react";
 import { cn } from "@/ui/cn";
 
-type Cmd = { cmd: string; icon: React.ReactNode; label: string; state?: string };
+type Cmd = { cmd: string; icon: React.ReactNode; label: string; state?: string; blockOnly?: boolean };
 
 const COMMANDS: Cmd[] = [
   { cmd: "bold", icon: <Bold size={15} />, label: "Negrito (Ctrl+B)", state: "bold" },
   { cmd: "italic", icon: <Italic size={15} />, label: "Itálico (Ctrl+I)", state: "italic" },
   { cmd: "underline", icon: <Underline size={15} />, label: "Sublinhado (Ctrl+U)", state: "underline" },
   { cmd: "strikeThrough", icon: <Strikethrough size={15} />, label: "Tachado", state: "strikeThrough" },
-  { cmd: "insertUnorderedList", icon: <List size={15} />, label: "Lista com marcadores", state: "insertUnorderedList" },
-  { cmd: "insertOrderedList", icon: <ListOrdered size={15} />, label: "Lista numerada", state: "insertOrderedList" },
+  { cmd: "insertUnorderedList", icon: <List size={15} />, label: "Lista com marcadores", state: "insertUnorderedList", blockOnly: true },
+  { cmd: "insertOrderedList", icon: <ListOrdered size={15} />, label: "Lista numerada", state: "insertOrderedList", blockOnly: true },
 ];
 
 /**
  * Barra flutuante de formatação para qualquer área [data-rte] do canvas.
+ * Em data-rte="inline" (títulos, rótulos) só há formatação de trecho: sem listas nem links.
  * Aparece ao selecionar texto, sem modais ou painéis.
  */
 export function RichTextToolbar() {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [active, setActive] = useState<Record<string, boolean>>({});
+  const [inline, setInline] = useState(false);
   const [linkMode, setLinkMode] = useState(false);
   const [url, setUrl] = useState("");
   const savedRange = useRef<Range | null>(null);
@@ -42,6 +44,7 @@ export function RichTextToolbar() {
         setPos(null);
         return;
       }
+      setInline(el.getAttribute("data-rte") === "inline");
       const rect = sel.getRangeAt(0).getBoundingClientRect();
       if (!rect.width && !rect.height) return;
       setPos({ top: Math.max(8, rect.top - 46), left: Math.min(window.innerWidth - 340, Math.max(8, rect.left + rect.width / 2 - 165)) });
@@ -100,7 +103,7 @@ export function RichTextToolbar() {
         </form>
       ) : (
         <>
-          {COMMANDS.map((c, i) => (
+          {COMMANDS.filter((c) => !inline || !c.blockOnly).map((c, i) => (
             <span key={c.cmd} className="contents">
               {i === 4 && <span className="mx-0.5 h-5 w-px bg-ink-700" />}
               <button type="button" aria-label={c.label} title={c.label} aria-pressed={!!active[c.cmd]} onClick={() => exec(c.cmd)}
@@ -110,7 +113,7 @@ export function RichTextToolbar() {
             </span>
           ))}
           <span className="mx-0.5 h-5 w-px bg-ink-700" />
-          {active.link ? (
+          {inline ? null : active.link ? (
             <button type="button" aria-label="Remover link" title="Remover link" onClick={() => exec("unlink")}
               className="grid h-8 w-8 place-items-center rounded-lg bg-brand-500/25 text-brand-200 hover:bg-ink-750"><Unlink size={15} /></button>
           ) : (

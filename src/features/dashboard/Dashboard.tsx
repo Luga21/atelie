@@ -1,4 +1,5 @@
 "use client";
+import { inlineToText } from "@/core/richtext/inline";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,7 +62,7 @@ export function Dashboard() {
       (c) =>
         (folder === "all" || (folder === "none" ? !c.folderId : c.folderId === folder)) &&
         (status === "all" || c.status === status) &&
-        (!q || c.title.toLocaleLowerCase("pt-BR").includes(q) || c.description.toLocaleLowerCase("pt-BR").includes(q)),
+        (!q || c.title.toLocaleLowerCase("pt-BR").includes(q) || inlineToText(c.description).toLocaleLowerCase("pt-BR").includes(q)),
     );
   }, [courses, folder, status, query]);
 
@@ -397,7 +398,7 @@ function CourseCard({ course, folderName, onOpen, onPreview, onDuplicate, onExpo
             ]}
           />
         </div>
-        <p className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-ink-400">{course.description || "Sem descrição"}</p>
+        <p className="mt-1.5 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-ink-400">{inlineToText(course.description) || "Sem descrição"}</p>
         <div className="mt-auto flex items-center gap-2 pt-4 text-[12px] text-ink-500">
           <span>{course.moduleCount} {course.moduleCount === 1 ? "módulo" : "módulos"} · {course.lessonCount} {course.lessonCount === 1 ? "aula" : "aulas"}</span>
           <span className="ml-auto" title={new Date(course.updatedAt).toLocaleString("pt-BR")}>Editado {relativeTime(course.updatedAt)}</span>

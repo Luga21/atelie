@@ -11,6 +11,7 @@
  * do disco (file://), onde fetch() de arquivos locais é bloqueado.
  * Um exportador SCORM reutilizará este pacote acrescentando imsmanifest.xml e o adaptador de API.
  */
+import { inlineToText } from "@/core/richtext/inline";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { collectAssetIds } from "@/core/model/schema";
 import type { Course } from "@/core/model/types";
@@ -68,7 +69,7 @@ export async function buildHtmlPackage(course: Course, target: ExportTarget = "h
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(course.title)}</title>
-<meta name="description" content="${escapeHtml(course.description)}">
+<meta name="description" content="${escapeHtml(inlineToText(course.description))}">
 ${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n${fontLinks}` : ""}
 <link rel="stylesheet" href="assets/player.css">
 <style>html,body{margin:0;min-height:100%;background:${escapeHtml(course.theme.colors.background)}}#app{min-height:100vh}</style>

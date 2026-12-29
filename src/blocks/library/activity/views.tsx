@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { uid } from "@/core/model/ids";
-import { EditableText, RichText } from "../../common/Editable";
+import { EditableText, InlineText, RichText } from "../../common/Editable";
 import { useActivityReporter, type BlockViewProps } from "../../engine/context";
 import { CHOICE_MODE, evaluateChoice, type ChoiceContent, type ChoiceSettings } from "./definitions";
 
@@ -136,7 +136,7 @@ function ChoicePlayer({ block }: BlockViewProps<ChoiceContent, ChoiceSettings>) 
               <label className={`cr-option is-selectable ${checked ? "is-checked" : ""} ${status} ${submitted ? "is-locked" : ""}`}>
                 <input type={inputType} name={block.id} checked={checked} disabled={submitted} onChange={() => choose(o.id)} />
                 <span className="cr-option-mark" aria-hidden>{status === "is-right" ? "✓" : status === "is-wrong" ? "✕" : ""}</span>
-                <span className="cr-option-text">{o.text}</span>
+                <InlineText className="cr-option-text" value={o.text} />
               </label>
             </li>
           );
@@ -146,9 +146,9 @@ function ChoicePlayer({ block }: BlockViewProps<ChoiceContent, ChoiceSettings>) 
       {submitted && (
         <div className={`cr-feedback ${isCorrect ? "is-correct" : "is-incorrect"}`} role="status">
           <strong>{isCorrect ? "Correto" : exhausted ? "Resposta incorreta" : "Incorreto"}</strong>
-          <p>{isCorrect ? c.feedbackCorrect : c.feedbackIncorrect}</p>
+          <InlineText as="p" value={isCorrect ? c.feedbackCorrect : c.feedbackIncorrect} />
           {chosenFeedback.map((o) => (
-            <p key={o.id} className="cr-feedback-detail"><em>{o.text}:</em> {o.feedback}</p>
+            <p key={o.id} className="cr-feedback-detail"><em><InlineText value={o.text} />:</em> <InlineText value={o.feedback} /></p>
           ))}
           {s.attempts > 0 && !isCorrect && (
             <p className="cr-feedback-meta">Tentativa {attempts} de {s.attempts}{exhausted && s.showCorrectAnswer ? " · a resposta correta está destacada" : ""}</p>

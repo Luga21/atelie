@@ -71,6 +71,12 @@ export interface ActivityResult {
   completed: boolean;
 }
 
+/** Itens de um bloco de exploração que o aluno já abriu (`response` guarda os ids; concluído = todos). */
+export function exploredItems(items: string[], result: ActivityResult | undefined): string[] {
+  if (result?.completed) return items;
+  return items.filter((id) => result?.response.includes(id));
+}
+
 /** Recebe resultados das atividades. Implementado pelo player (progresso local, futuramente SCORM). */
 export interface ActivityReporter {
   get(blockId: string): ActivityResult | undefined;
@@ -91,6 +97,8 @@ export interface LessonScope {
   courseActivityIds: string[];
   /** Ids dos blocos avaliativos da aula que aparecem antes do bloco informado. */
   activitiesBefore(blockId: string): string[];
+  /** Blocos de exploração antes do bloco informado que ainda têm itens não abertos. */
+  pendingExplorationsBefore(blockId: string): string[];
   /** Etapas com desbloqueio já liberadas. */
   isUnlocked(blockId: string): boolean;
   unlock(blockId: string): void;

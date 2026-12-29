@@ -1,9 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
 import { uid } from "@/core/model/ids";
-import { EditableText, RichText } from "../../common/Editable";
+import { inlineToText } from "@/core/richtext/inline";
+import { EditableText, InlineText, RichText } from "../../common/Editable";
 import { MediaImage } from "../../common/Media";
-import type { BlockViewProps } from "../../engine/context";
+import { exploredItems, useActivityReporter, type BlockViewProps } from "../../engine/context";
 import type {
   HotspotsContent, HotspotsSettings, RevealCardsContent, RevealCardsSettings, TableContent, TableSettings, TimelineContent,
   TimelineSettings,
@@ -64,15 +65,15 @@ export function RevealCardsView({ block, mode, update }: BlockViewProps<RevealCa
               setSeen((x) => (x.includes(c.id) ? x : [...x, c.id]));
             }}>
             {s.showImages && <MediaImage media={c.media} alt="" mode="view" className="cr-reveal-img" />}
-            <span className="cr-h cr-reveal-title">{c.title}</span>
-            {c.summary && <span className="cr-reveal-summary">{c.summary}</span>}
+            <InlineText className="cr-h cr-reveal-title" value={c.title} />
+            {c.summary && <InlineText className="cr-reveal-summary" value={c.summary} />}
             <span className="cr-reveal-icon" aria-hidden>{seen.includes(c.id) && active !== c.id ? "✓" : active === c.id ? "−" : "+"}</span>
           </button>
         ))}
       </div>
       {open && (
-        <div className="cr-reveal-detail" id={`${block.id}-detail`} role="region" aria-label={open.title} key={open.id}>
-          <h4 className="cr-h">{open.title}</h4>
+        <div className="cr-reveal-detail" id={`${block.id}-detail`} role="region" aria-label={inlineToText(open.title)} key={open.id}>
+          <InlineText as="h4" className="cr-h" value={open.title} />
           <RichText html={open.html} editable={false} />
         </div>
       )}
@@ -87,9 +88,21 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
   const s = block.settings;
   const edit = mode === "edit";
   const [active, setActive] = useState<string | null>(null);
-  const [seen, setSeen] = useState<string[]>([]);
+  const reporter = useActivityReporter();
+  const markerIds = c.markers.map((m) => m.id);
+  const [seen, setSeen] = useState<string[]>(() => (edit ? [] : exploredItems(markerIds, reporter?.get(block.id))));
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; moved: boolean } | null>(null);
+
+  // Registra o que foi explorado, para a "Etapa com desbloqueio". Sem nota: `passed` e `attempts`
+  // ficam zerados para não gerar nozes nem contar como atividade respondida.
+  const markSeen = (id: string) => {
+    if (seen.includes(id)) return;
+    const next = [...seen, id];
+    setSeen(next);
+    const completed = markerIds.every((m) => next.includes(m));
+    reporter?.report(block.id, { score: 0, maxScore: 0, passed: false, attempts: 0, response: completed ? [] : next, completed });
+  };
 
   const pointToPct = (clientX: number, clientY: number) => {
     const r = frame.current!.getBoundingClientRect();
@@ -125,7 +138,7 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
             type="button"
             className={`cr-marker is-${s.markerStyle} ${s.pulse && !edit && !seen.includes(m.id) ? "is-pulse" : ""} ${active === m.id ? "is-active" : ""} ${seen.includes(m.id) ? "is-seen" : ""}`}
             style={{ left: `${m.x}%`, top: `${m.y}%` }}
-            aria-label={`${i + 1}. ${m.title}`}
+            aria-label={`${i + 1}. ${inlineToText(m.title)}`}
             aria-expanded={active === m.id}
             onPointerDown={(e) => {
               if (!edit) return;
@@ -150,17 +163,17 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
               // No editor, clicar (ou terminar de arrastar) seleciona o marcador para edição.
               if (edit) return setActive(m.id);
               setActive(active === m.id ? null : m.id);
-              if (!edit) setSeen((x) => (x.includes(m.id) ? x : [...x, m.id]));
+              markSeen(m.id);
             }}
           >
             {s.markerStyle === "numbered" ? i + 1 : "+"}
           </button>
         ))}
         {activeMarker && !edit && (
-          <div className="cr-hotspot-pop" role="dialog" aria-label={activeMarker.title}
+          <div className="cr-hotspot-pop" role="dialog" aria-label={inlineToText(activeMarker.title)}
             data-side={activeMarker.x > 55 ? "left" : "right"} style={{ left: `${activeMarker.x}%`, top: `${activeMarker.y}%` }}>
             <button type="button" className="cr-hotspot-close" aria-label="Fechar" onClick={() => setActive(null)}>×</button>
-            <h4 className="cr-h">{activeMarker.title}</h4>
+            <InlineText as="h4" className="cr-h" value={activeMarker.title} />
             <RichText html={activeMarker.html} editable={false} />
           </div>
         )}
@@ -203,7 +216,7 @@ export function TimelineView({ block, mode, update }: BlockViewProps<TimelineCon
               <EditableText as="h4" className="cr-h" value={it.title} editable={edit} placeholder="Título"
                 onChange={(v) => update?.((d) => { d.content.items[i].title = v; }, `${block.id}:t:${it.id}`)} />
               {s.showImages && (it.media || edit) && (
-                <MediaImage media={it.media} alt={it.title} mode={mode} className="cr-timeline-img"
+                <MediaImage media={it.media} alt={inlineToText(it.title)} mode={mode} className="cr-timeline-img"
                   onUpload={(m) => update?.((d) => { d.content.items[i].media = m; })} />
               )}
               <RichText html={it.html} editable={edit} placeholder="Descrição…"
@@ -228,7 +241,7 @@ export function TableView({ block, mode, update }: BlockViewProps<TableContent, 
   const edit = mode === "edit";
   return (
     <figure className={`cr-table ${s.striped ? "is-striped" : ""} ${s.compact ? "is-compact" : ""}`}>
-      <div className="cr-table-scroll" tabIndex={edit ? undefined : 0} role={edit ? undefined : "region"} aria-label={c.caption || "Tabela"}>
+      <div className="cr-table-scroll" tabIndex={edit ? undefined : 0} role={edit ? undefined : "region"} aria-label={inlineToText(c.caption) || "Tabela"}>
         <table>
           {s.headerRow && (
             <thead>

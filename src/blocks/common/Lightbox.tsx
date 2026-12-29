@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { InlineText } from "./Editable";
 
 export interface LightboxItem { url: string; alt: string; caption?: string }
 
@@ -27,7 +28,7 @@ export function Lightbox({ items, index, onIndex, onClose }: {
         <img src={item.url} alt={item.alt} />
         {(item.caption || items.length > 1) && (
           <figcaption>
-            {item.caption}
+            {item.caption && <InlineText value={item.caption} />}
             {items.length > 1 && <span className="cr-lightbox-count">{index + 1} / {items.length}</span>}
           </figcaption>
         )}

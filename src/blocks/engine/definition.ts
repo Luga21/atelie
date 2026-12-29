@@ -44,6 +44,12 @@ export interface BlockDefinition<C = any, S = any> {
    */
   scoring?: { maxScore(data: BlockData<C, S>): number };
   /**
+   * Presente em blocos cuja exploração completa é exigida pela "Etapa com desbloqueio".
+   * Retorna os ids dos itens que o aluno precisa abrir (vazio = nada a exigir).
+   * Diferente de `scoring`: não entra em nota, nozes nem no feedback de desempenho.
+   */
+  exploration?: { items(data: BlockData<C, S>): string[] };
+  /**
    * Corrige dados incompletos vindos de fora (ex.: JSON gerado por IA), depois que os padrões
    * foram aplicados. Deve ser idempotente: roda também a cada carregamento.
    */

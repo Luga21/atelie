@@ -1,4 +1,5 @@
 "use client";
+import { inlineToText } from "@/core/richtext/inline";
 import { Field, ItemsField, MediaField, moveItem, Section, Segmented, Select, TextField, ToggleField } from "../../editor-ui/fields";
 import type { BlockInspectorProps } from "../../editor-ui/types";
 import {
@@ -20,7 +21,7 @@ export function ScenarioInspector({ block, update }: BlockInspectorProps<Scenari
       <Section title="Estrutura">
         <Field label="Cena inicial">
           <Select value={c.startSceneId} onChange={(v) => update((d) => { d.content.startSceneId = v; })}
-            options={c.scenes.map((sc, i) => ({ value: sc.id, label: `${i + 1}. ${sc.title}` }))} />
+            options={c.scenes.map((sc, i) => ({ value: sc.id, label: `${i + 1}. ${inlineToText(sc.title)}` }))} />
         </Field>
         <ItemsField label="Cenas" items={c.scenes} min={1} addLabel="Adicionar cena"
           getTitle={(sc) => `${sc.title}${sc.choices.length ? ` · ${sc.choices.length} escolhas` : " · final"}`}
@@ -59,7 +60,7 @@ export function ScenarioInspector({ block, update }: BlockInspectorProps<Scenari
 export function GateInspector({ block, update }: BlockInspectorProps<GateContent, GateSettings>) {
   return (
     <Section title="Desbloqueio">
-      <ToggleField label="Exigir atividades concluídas" hint="Todas as atividades acima, nesta aula" checked={block.settings.requireActivities}
+      <ToggleField label="Exigir atividades concluídas" hint="Todas as atividades e os marcadores de imagem acima, nesta aula" checked={block.settings.requireActivities}
         onChange={(v) => update((d) => { d.settings.requireActivities = v; })} />
       <TextField label="Texto do botão" value={block.content.label} onChange={(v) => update((d) => { d.content.label = v; }, `${block.id}:label`)} />
       {block.settings.requireActivities && (

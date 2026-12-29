@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { uid } from "@/core/model/ids";
 import type { MediaRef } from "@/core/model/types";
+import { inlineToText } from "@/core/richtext/inline";
 import { EditableText, RichText } from "../../common/Editable";
 import { MediaImage, UploadPlaceholder } from "../../common/Media";
 import { useMediaUrl, type BlockViewProps } from "../../engine/context";
@@ -122,7 +123,7 @@ export function VideoView(props: BlockViewProps<VideoContent, VideoSettings>) {
       {parsed ? (
         <div className="cr-video-frame" style={{ aspectRatio: ratio }}>
           {parsed.kind === "embed" ? (
-            <iframe src={parsed.src} title={block.content.caption || "Vídeo"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            <iframe src={parsed.src} title={inlineToText(block.content.caption) || "Vídeo"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
           ) : (
             <video src={parsed.src} controls preload="metadata" />
           )}
@@ -218,7 +219,7 @@ export function ColumnsView(props: BlockViewProps<ColumnsContent, ColumnsSetting
           {s.showImages && (
             <MediaImage
               media={c.media}
-              alt={c.title}
+              alt={inlineToText(c.title)}
               mode={mode}
               className="cr-column-img"
               onUpload={(m) => update?.((d) => { d.content.columns[i].media = m; })}

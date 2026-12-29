@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, Copy, ImageIcon, Link2, Plus, Trash2, Upload, X } from "lucide-react";
 import type { MediaRef } from "@/core/model/types";
+import { applyTextEdit, inlineToText } from "@/core/richtext/inline";
 import { cn } from "@/ui/cn";
 import { IconButton, Input, Segmented, Select, Switch, Textarea } from "@/ui/primitives";
 import { useEditorServices, useMediaUrl } from "../engine/context";
@@ -50,12 +51,15 @@ export function TextField({ label, value, onChange, placeholder, multiline, hint
   multiline?: boolean;
   hint?: string;
 }) {
+  // O painel mostra só o texto; a formatação aplicada no canvas é mantida ao editar por aqui.
+  const text = inlineToText(value);
+  const edit = (v: string) => onChange(applyTextEdit(value, v));
   return (
     <Field label={label} hint={hint}>
       {multiline ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} />
+        <Textarea value={text} onChange={(e) => edit(e.target.value)} placeholder={placeholder} rows={3} />
       ) : (
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+        <Input value={text} onChange={(e) => edit(e.target.value)} placeholder={placeholder} />
       )}
     </Field>
   );
@@ -166,7 +170,7 @@ export function ItemsField<T extends { id: string }>({ label, items, getTitle, r
               <div className="flex items-center gap-1 pl-2.5 pr-1">
                 <button type="button" onClick={() => setOpenId(open ? null : item.id)} className="flex h-9 min-w-0 flex-1 items-center gap-2 text-left text-[12.5px] text-ink-100">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded bg-ink-800 text-[10px] font-semibold text-ink-400">{i + 1}</span>
-                  <span className="truncate">{getTitle(item, i) || "Sem título"}</span>
+                  <span className="truncate">{inlineToText(getTitle(item, i)) || "Sem título"}</span>
                 </button>
                 <IconButton label="Mover para cima" size="sm" disabled={i === 0} onClick={() => onMove(i, i - 1)}><ChevronUp size={14} /></IconButton>
                 <IconButton label="Mover para baixo" size="sm" disabled={i === items.length - 1} onClick={() => onMove(i, i + 1)}><ChevronDown size={14} /></IconButton>
