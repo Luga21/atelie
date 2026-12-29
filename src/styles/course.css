@@ -492,6 +492,7 @@ button.cr-reveal-card:hover { transform: translateY(-2px); border-color: var(--c
 
 /* ------------------------------------------------- Imagem com marcadores */
 .cr-hotspots-frame { position: relative; border-radius: var(--radius-lg); }
+.cr-hotspots-stage { position: relative; }
 .cr-hotspots-img { width: 100%; height: auto; border-radius: var(--radius-lg); }
 .cr-hotspots-frame.is-editing .cr-hotspots-img { cursor: crosshair; }
 .cr-marker {
@@ -512,10 +513,16 @@ button.cr-reveal-card:hover { transform: translateY(-2px); border-color: var(--c
   background: var(--c-bg); color: var(--c-text); border-radius: var(--radius); box-shadow: 0 18px 40px rgb(0 0 0 / 0.25); border: 1px solid var(--c-border);
   animation: cr-reveal 0.2s ease;
 }
+/* Folga para o scrollIntoView das setas não parar atrás da barra superior do player (60px). */
+.cr-hotspot-pop { scroll-margin: 84px 0 16px; }
 .cr-hotspot-pop[data-side="left"] { transform: translateX(calc(-100% + 20px)); }
 .cr-hotspot-pop .cr-h { font-size: var(--fs-h4); margin-bottom: 6px; padding-right: 22px; }
 .cr-hotspot-pop .cr-rich { font-size: var(--fs-small); }
 .cr-hotspot-close { position: absolute; top: 8px; right: 10px; font-size: 20px; line-height: 1; color: var(--c-muted); }
+.cr-hotspot-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: var(--fs-small); color: var(--c-muted); }
+.cr-hotspot-nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--c-border); font-size: 18px; line-height: 1; color: var(--c-primary); }
+.cr-hotspot-nav button:hover:not(:disabled) { background: var(--c-surface); }
+.cr-hotspot-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
 @container course (max-width: 560px) {
   .cr-hotspot-pop, .cr-hotspot-pop[data-side="left"] { position: relative; left: auto !important; top: auto !important; width: 100%; transform: none; margin-top: 12px; }
 }

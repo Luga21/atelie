@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { uid } from "@/core/model/ids";
 import { inlineToText } from "@/core/richtext/inline";
 import { EditableText, InlineText, RichText } from "../../common/Editable";
@@ -109,6 +109,14 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
   const { seen, markSeen } = useExplored(block.id, c.markers.map((m) => m.id), edit);
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; moved: boolean } | null>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const viaArrows = useRef(false);
+
+  // Pelas setas o próximo marcador pode estar fora da tela (imagem alta): traz o card para a área visível.
+  useEffect(() => {
+    if (viaArrows.current) pop.current?.scrollIntoView({ block: "nearest" });
+    viaArrows.current = false;
+  }, [active]);
 
   const pointToPct = (clientX: number, clientY: number) => {
     const r = frame.current!.getBoundingClientRect();
@@ -123,6 +131,14 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
 
   const activeIndex = c.markers.findIndex((m) => m.id === active);
   const activeMarker = c.markers[activeIndex];
+  /** Abre o marcador vizinho pelas setas do card; conta como explorado, igual ao clique. */
+  const goTo = (index: number) => {
+    const target = c.markers[index];
+    if (!target) return;
+    viaArrows.current = true;
+    setActive(target.id);
+    markSeen(target.id);
+  };
 
   return (
     <div className="cr-hotspots">
@@ -137,50 +153,60 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
           setActive(id);
         }}
       >
-        <MediaImage media={c.media} alt={c.alt} mode={mode} className="cr-hotspots-img" />
-        {c.markers.map((m, i) => (
-          <button
-            key={m.id}
-            type="button"
-            className={`cr-marker is-${s.markerStyle} ${s.pulse && !edit && !seen.includes(m.id) ? "is-pulse" : ""} ${active === m.id ? "is-active" : ""} ${seen.includes(m.id) ? "is-seen" : ""}`}
-            style={{ left: `${m.x}%`, top: `${m.y}%` }}
-            aria-label={`${i + 1}. ${inlineToText(m.title)}`}
-            aria-expanded={active === m.id}
-            onPointerDown={(e) => {
-              if (!edit) return;
-              e.stopPropagation();
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              drag.current = { id: m.id, moved: false };
-            }}
-            onPointerMove={(e) => {
-              if (!edit || drag.current?.id !== m.id) return;
-              drag.current.moved = true;
-              const { x, y } = pointToPct(e.clientX, e.clientY);
-              update?.((d) => {
-                const mk = d.content.markers.find((k) => k.id === m.id);
-                if (mk) { mk.x = x; mk.y = y; }
-              }, `${block.id}:move:${m.id}`);
-            }}
-            onPointerUp={() => {
-              drag.current = null;
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              // No editor, clicar (ou terminar de arrastar) seleciona o marcador para edição.
-              if (edit) return setActive(m.id);
-              setActive(active === m.id ? null : m.id);
-              markSeen(m.id);
-            }}
-          >
-            {s.markerStyle === "numbered" ? i + 1 : "+"}
-          </button>
-        ))}
+        {/* Só imagem e marcadores: no celular o card entra abaixo e não pode deslocar as posições em %. */}
+        <div className="cr-hotspots-stage">
+          <MediaImage media={c.media} alt={c.alt} mode={mode} className="cr-hotspots-img" />
+          {c.markers.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              className={`cr-marker is-${s.markerStyle} ${s.pulse && !edit && !seen.includes(m.id) ? "is-pulse" : ""} ${active === m.id ? "is-active" : ""} ${seen.includes(m.id) ? "is-seen" : ""}`}
+              style={{ left: `${m.x}%`, top: `${m.y}%` }}
+              aria-label={`${i + 1}. ${inlineToText(m.title)}`}
+              aria-expanded={active === m.id}
+              onPointerDown={(e) => {
+                if (!edit) return;
+                e.stopPropagation();
+                (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                drag.current = { id: m.id, moved: false };
+              }}
+              onPointerMove={(e) => {
+                if (!edit || drag.current?.id !== m.id) return;
+                drag.current.moved = true;
+                const { x, y } = pointToPct(e.clientX, e.clientY);
+                update?.((d) => {
+                  const mk = d.content.markers.find((k) => k.id === m.id);
+                  if (mk) { mk.x = x; mk.y = y; }
+                }, `${block.id}:move:${m.id}`);
+              }}
+              onPointerUp={() => {
+                drag.current = null;
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                // No editor, clicar (ou terminar de arrastar) seleciona o marcador para edição.
+                if (edit) return setActive(m.id);
+                setActive(active === m.id ? null : m.id);
+                markSeen(m.id);
+              }}
+            >
+              {s.markerStyle === "numbered" ? i + 1 : "+"}
+            </button>
+          ))}
+        </div>
         {activeMarker && !edit && (
-          <div className="cr-hotspot-pop" role="dialog" aria-label={inlineToText(activeMarker.title)}
+          <div ref={pop} className="cr-hotspot-pop" role="dialog" aria-label={inlineToText(activeMarker.title)}
             data-side={activeMarker.x > 55 ? "left" : "right"} style={{ left: `${activeMarker.x}%`, top: `${activeMarker.y}%` }}>
             <button type="button" className="cr-hotspot-close" aria-label="Fechar" onClick={() => setActive(null)}>×</button>
             <InlineText as="h4" className="cr-h" value={activeMarker.title} />
             <RichText html={activeMarker.html} editable={false} />
+            {c.markers.length > 1 && (
+              <div className="cr-hotspot-nav">
+                <button type="button" aria-label="Marcador anterior" disabled={activeIndex === 0} onClick={() => goTo(activeIndex - 1)}>←</button>
+                <span aria-live="polite">{activeIndex + 1} / {c.markers.length}</span>
+                <button type="button" aria-label="Próximo marcador" disabled={activeIndex === c.markers.length - 1} onClick={() => goTo(activeIndex + 1)}>→</button>
+              </div>
+            )}
           </div>
         )}
       </div>
