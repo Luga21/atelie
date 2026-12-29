@@ -6,7 +6,7 @@ import type { BlockInspectorProps } from "../../editor-ui/types";
 import type {
   ColumnsContent, ColumnsSettings, DividerContent, DividerSettings, HeadingContent, HeadingSettings, ImageContent,
   ImageSettings, ListContent, ListSettings, QuoteContent, QuoteSettings, TextContent, TextImageContent,
-  TextImageSettings, TextSettings, VideoContent, VideoSettings,
+  TextImageSettings, TextSettings, TitleContent, TitleSettings, VideoContent, VideoSettings,
 } from "./definitions";
 
 const ALIGN2 = [{ value: "left" as const, label: "Esquerda" }, { value: "center" as const, label: "Centro" }];
@@ -40,6 +40,19 @@ export function HeadingInspector({ block, update }: BlockInspectorProps<HeadingC
         <Segmented value={s.align} onChange={(v) => update((d) => { d.settings.align = v; })} options={ALIGN2} />
       </Field>
       <ToggleField label="Subtítulo" checked={s.showSubtitle} onChange={(v) => update((d) => { d.settings.showSubtitle = v; })} />
+      <ToggleField label="Linha de destaque" hint="Usa a cor de destaque do tema" checked={s.accentLine} onChange={(v) => update((d) => { d.settings.accentLine = v; })} />
+    </Section>
+  );
+}
+
+export function TitleInspector({ block, update }: BlockInspectorProps<TitleContent, TitleSettings>) {
+  const s = block.settings;
+  return (
+    <Section title="Aparência">
+      <Field label="Tamanho">
+        <Segmented value={s.size} onChange={(v) => update((d) => { d.settings.size = v; })}
+          options={[{ value: "h1", label: "Grande" }, { value: "h2", label: "Médio" }, { value: "h3", label: "Pequeno" }]} />
+      </Field>
       <ToggleField label="Linha de destaque" hint="Usa a cor de destaque do tema" checked={s.accentLine} onChange={(v) => update((d) => { d.settings.accentLine = v; })} />
     </Section>
   );
@@ -79,6 +92,7 @@ export function TextImageInspector({ block, update }: BlockInspectorProps<TextIm
       <Section title="Imagem">
         <MediaField label="Arquivo" value={c.media} onChange={(m) => update((d) => { d.content.media = m; })} />
         <TextField label="Texto alternativo" value={c.alt} onChange={(v) => update((d) => { d.content.alt = v; }, `${block.id}:alt`)} />
+        <ToggleField label="Ampliar ao clicar" checked={s.zoom} onChange={(v) => update((d) => { d.settings.zoom = v; })} />
       </Section>
       <Section title="Layout">
         <Field label="Posição da imagem">

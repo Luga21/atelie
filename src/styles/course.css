@@ -191,7 +191,7 @@
 .cr-image--m .cr-image-img, .cr-image--m .cr-upload { width: 65%; }
 .cr-image--l .cr-image-img, .cr-image--l .cr-upload, .cr-image--full .cr-image-img { width: 100%; }
 .cr-image-img.is-rounded { border-radius: var(--radius-lg); }
-.cr-image-img.is-zoomable { cursor: zoom-in; }
+:is(.cr-image-img, .cr-textimage-img).is-zoomable { cursor: zoom-in; }
 .cr-caption { margin-top: 10px; font-size: var(--fs-small); color: var(--c-muted); text-align: center; align-self: stretch; }
 .cr-lightbox { position: fixed; inset: 0; z-index: 1000; background: rgb(10 12 16 / 0.88); display: grid; place-items: center; padding: 32px; cursor: zoom-out; animation: cr-fade 0.18s ease; }
 .cr-lightbox img { max-height: 90vh; max-width: 92vw; border-radius: var(--radius); }

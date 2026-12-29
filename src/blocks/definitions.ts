@@ -5,7 +5,7 @@
  */
 import { registerBlock, listBlockDefinitions } from "./engine/registry";
 import {
-  textBlock, headingBlock, imageBlock, textImageBlock, videoBlock, listBlock, quoteBlock, dividerBlock, columnsBlock,
+  textBlock, headingBlock, titleBlock, imageBlock, textImageBlock, videoBlock, listBlock, quoteBlock, dividerBlock, columnsBlock,
 } from "./library/content/definitions";
 import { accordionBlock, tabsBlock, flashcardsBlock, processBlock } from "./library/interactive/definitions";
 import { multipleChoiceBlock, multipleSelectBlock, trueFalseBlock } from "./library/activity/definitions";
@@ -16,7 +16,7 @@ import { gateBlock, performanceBlock, scenarioBlock } from "./library/experience
 
 /** A ordem aqui é a ordem de exibição na biblioteca de blocos. */
 const ALL = [
-  headingBlock, textBlock, listBlock, quoteBlock, imageBlock, textImageBlock, galleryBlock, videoBlock, audioBlock, dividerBlock,
+  headingBlock, titleBlock, textBlock, listBlock, quoteBlock, imageBlock, textImageBlock, galleryBlock, videoBlock, audioBlock, dividerBlock,
   accordionBlock, tabsBlock, flashcardsBlock, revealCardsBlock, hotspotsBlock, processBlock, timelineBlock,
   multipleChoiceBlock, multipleSelectBlock, trueFalseBlock, matchingBlock, sortingBlock, openQuestionBlock,
   columnsBlock, tableBlock,

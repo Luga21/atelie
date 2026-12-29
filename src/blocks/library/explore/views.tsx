@@ -19,12 +19,30 @@ function ExploreProgress({ seen, total }: { seen: number; total: number }) {
   );
 }
 
+/**
+ * Itens já abertos de um bloco de exploração, restaurados do progresso do aluno. Reporta o que foi
+ * aberto para a "Etapa com desbloqueio". Sem nota: `passed` e `attempts` ficam zerados para não
+ * gerar nozes nem contar como atividade respondida.
+ */
+function useExplored(blockId: string, items: string[], edit: boolean) {
+  const reporter = useActivityReporter();
+  const [seen, setSeen] = useState<string[]>(() => (edit ? [] : exploredItems(items, reporter?.get(blockId))));
+  const markSeen = (id: string) => {
+    if (seen.includes(id)) return;
+    const next = [...seen, id];
+    setSeen(next);
+    const completed = items.every((i) => next.includes(i));
+    reporter?.report(blockId, { score: 0, maxScore: 0, passed: false, attempts: 0, response: completed ? [] : next, completed });
+  };
+  return { seen, markSeen };
+}
+
 /* -------------------------------------------------------- Cards clicáveis */
 export function RevealCardsView({ block, mode, update }: BlockViewProps<RevealCardsContent, RevealCardsSettings>) {
   const s = block.settings;
   const cards = block.content.cards;
   const [active, setActive] = useState<string | null>(null);
-  const [seen, setSeen] = useState<string[]>([]);
+  const { seen, markSeen } = useExplored(block.id, cards.map((c) => c.id), mode === "edit");
 
   if (mode === "edit") {
     return (
@@ -62,7 +80,7 @@ export function RevealCardsView({ block, mode, update }: BlockViewProps<RevealCa
             className={`cr-reveal-card ${active === c.id ? "is-active" : ""} ${seen.includes(c.id) ? "is-seen" : ""}`}
             onClick={() => {
               setActive(active === c.id ? null : c.id);
-              setSeen((x) => (x.includes(c.id) ? x : [...x, c.id]));
+              markSeen(c.id);
             }}>
             {s.showImages && <MediaImage media={c.media} alt="" mode="view" className="cr-reveal-img" />}
             <InlineText className="cr-h cr-reveal-title" value={c.title} />
@@ -88,21 +106,9 @@ export function HotspotsView({ block, mode, update }: BlockViewProps<HotspotsCon
   const s = block.settings;
   const edit = mode === "edit";
   const [active, setActive] = useState<string | null>(null);
-  const reporter = useActivityReporter();
-  const markerIds = c.markers.map((m) => m.id);
-  const [seen, setSeen] = useState<string[]>(() => (edit ? [] : exploredItems(markerIds, reporter?.get(block.id))));
+  const { seen, markSeen } = useExplored(block.id, c.markers.map((m) => m.id), edit);
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; moved: boolean } | null>(null);
-
-  // Registra o que foi explorado, para a "Etapa com desbloqueio". Sem nota: `passed` e `attempts`
-  // ficam zerados para não gerar nozes nem contar como atividade respondida.
-  const markSeen = (id: string) => {
-    if (seen.includes(id)) return;
-    const next = [...seen, id];
-    setSeen(next);
-    const completed = markerIds.every((m) => next.includes(m));
-    reporter?.report(block.id, { score: 0, maxScore: 0, passed: false, attempts: 0, response: completed ? [] : next, completed });
-  };
 
   const pointToPct = (clientX: number, clientY: number) => {
     const r = frame.current!.getBoundingClientRect();

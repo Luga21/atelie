@@ -36,6 +36,22 @@ export const headingBlock: BlockDefinition<HeadingContent, HeadingSettings> = {
   }),
 };
 
+/* ----------------------------------------------------- Título centralizado */
+export interface TitleContent { title: string }
+export interface TitleSettings { size: "h1" | "h2" | "h3"; accentLine: boolean }
+export const titleBlock: BlockDefinition<TitleContent, TitleSettings> = {
+  type: "title",
+  version: 1,
+  category: "content",
+  name: "Título centralizado",
+  description: "Somente o título, no centro, com a linha de destaque abaixo.",
+  keywords: ["título", "cabeçalho", "seção", "centro", "centralizado"],
+  create: () => ({
+    content: { title: "Título da seção" },
+    settings: { size: "h2", accentLine: true },
+  }),
+};
+
 /* ----------------------------------------------------------------- Imagem */
 export interface ImageContent { media: MediaRef | null; alt: string; caption: string }
 export interface ImageSettings { size: "s" | "m" | "l" | "full"; align: Align; rounded: boolean; zoom: boolean }
@@ -54,7 +70,7 @@ export const imageBlock: BlockDefinition<ImageContent, ImageSettings> = {
 
 /* ------------------------------------------------------- Texto com imagem */
 export interface TextImageContent { title: string; html: string; media: MediaRef | null; alt: string }
-export interface TextImageSettings { imageSide: "left" | "right"; imageRatio: "1/3" | "1/2"; verticalAlign: "top" | "center"; showTitle: boolean }
+export interface TextImageSettings { imageSide: "left" | "right"; imageRatio: "1/3" | "1/2"; verticalAlign: "top" | "center"; showTitle: boolean; zoom: boolean }
 export const textImageBlock: BlockDefinition<TextImageContent, TextImageSettings> = {
   type: "text-image",
   version: 1,
@@ -69,7 +85,7 @@ export const textImageBlock: BlockDefinition<TextImageContent, TextImageSettings
       media: null,
       alt: "",
     },
-    settings: { imageSide: "right", imageRatio: "1/2", verticalAlign: "center", showTitle: true },
+    settings: { imageSide: "right", imageRatio: "1/2", verticalAlign: "center", showTitle: true, zoom: true },
   }),
 };
 

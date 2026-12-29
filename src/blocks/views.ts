@@ -6,7 +6,7 @@
 import "./definitions";
 import type { BlockView } from "./engine/context";
 import {
-  ColumnsView, DividerView, HeadingView, ImageView, ListView, QuoteView, TextImageView, TextView, VideoView,
+  ColumnsView, DividerView, HeadingView, ImageView, ListView, QuoteView, TextImageView, TextView, TitleView, VideoView,
 } from "./library/content/views";
 import { AccordionView, FlashcardsView, ProcessView, TabsView } from "./library/interactive/views";
 import { ChoiceView } from "./library/activity/views";
@@ -18,6 +18,7 @@ import { GateView, PerformanceView, ScenarioView } from "./library/experience/vi
 export const BLOCK_VIEWS: Record<string, BlockView> = {
   text: TextView,
   heading: HeadingView,
+  title: TitleView,
   image: ImageView,
   "text-image": TextImageView,
   video: VideoView,

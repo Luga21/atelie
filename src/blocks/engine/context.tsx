@@ -98,7 +98,7 @@ export interface LessonScope {
   /** Ids dos blocos avaliativos da aula que aparecem antes do bloco informado. */
   activitiesBefore(blockId: string): string[];
   /** Blocos de exploração antes do bloco informado que ainda têm itens não abertos. */
-  pendingExplorationsBefore(blockId: string): string[];
+  pendingExplorationsBefore(blockId: string): { id: string; itemsLabel: string }[];
   /** Etapas com desbloqueio já liberadas. */
   isUnlocked(blockId: string): boolean;
   unlock(blockId: string): void;

@@ -329,12 +329,12 @@ function LessonPage({ course, lessonId, lessons, onNavigate, onComplete, activit
       courseActivityIds,
       activitiesBefore: (id) => blocksBefore(id).filter((b) => isActivity(b.type)).map((b) => b.id),
       pendingExplorationsBefore: (id) =>
-        blocksBefore(id)
-          .filter((b) => {
-            const items = getBlockDefinition(b.type)?.exploration?.items({ content: b.content, settings: b.settings }) ?? [];
-            return exploredItems(items, activities[b.id]).length < items.length;
-          })
-          .map((b) => b.id),
+        blocksBefore(id).flatMap((b) => {
+          const exploration = getBlockDefinition(b.type)?.exploration;
+          if (!exploration) return [];
+          const items = exploration.items({ content: b.content, settings: b.settings });
+          return exploredItems(items, activities[b.id]).length < items.length ? [{ id: b.id, itemsLabel: exploration.itemsLabel }] : [];
+        }),
       isUnlocked: (id) => unlockedGates.includes(id),
       unlock: (id) => {
         onUnlock(id);

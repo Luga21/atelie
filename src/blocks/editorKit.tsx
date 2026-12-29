@@ -4,7 +4,7 @@
  * Nada daqui é incluído no player exportado.
  */
 import {
-  AlignLeft, ArrowDownUp, CheckSquare, CircleDot, Columns3, GalleryHorizontal, GitBranch, Heading, Image as ImageIcon,
+  AlignCenter, AlignLeft, ArrowDownUp, CheckSquare, CircleDot, Columns3, GalleryHorizontal, GitBranch, Heading, Image as ImageIcon,
   Images, Layers, LayoutGrid, Link2, List, ListChecks, LockKeyhole, MapPin, Milestone, Minus, PanelsTopLeft, PanelTop,
   MessageSquareText, Quote, Table2, ToggleLeft, Trophy, Video, Volume2,
 } from "lucide-react";
@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 import type { BlockEditorKit } from "./editor-ui/types";
 import {
   ColumnsInspector, DividerInspector, HeadingInspector, ImageInspector, ListInspector, QuoteInspector, TextImageInspector,
-  TextInspector, VideoInspector,
+  TextInspector, TitleInspector, VideoInspector,
 } from "./library/content/inspectors";
 import { AccordionInspector, FlashcardsInspector, ProcessInspector, TabsInspector } from "./library/interactive/inspectors";
 import { ChoiceInspector } from "./library/activity/inspectors";
@@ -39,6 +39,7 @@ const Lines = ({ x = 14, y = 22, w = 92, n = 3, gap = 9 }: { x?: number; y?: num
 const thumbs: Record<string, (t: string) => ReactNode> = {
   text: () => <Frame><Lines y={18} n={5} gap={8} /></Frame>,
   heading: (t) => <Frame><rect x="14" y="20" width="70" height="9" rx="3" fill={C.text} /><rect x="14" y="35" width="18" height="3" rx="1.5" fill={t} /><Lines y={46} n={1} w={80} /></Frame>,
+  title: (t) => <Frame><rect x="25" y="27" width="70" height="9" rx="3" fill={C.text} /><rect x="51" y="43" width="18" height="3" rx="1.5" fill={t} /></Frame>,
   image: (t) => <Frame><rect x="18" y="10" width="84" height="52" rx="6" fill={C.soft} /><circle cx="40" cy="28" r="6" fill={t} opacity=".8" /><path d="M24 56 48 36l14 12 12-8 22 16Z" fill={C.line} /></Frame>,
   "text-image": (t) => <Frame><Lines x={12} y={20} w={46} n={4} gap={9} /><rect x="66" y="12" width="44" height="48" rx="5" fill={C.soft} /><circle cx="80" cy="28" r="5" fill={t} opacity=".8" /></Frame>,
   video: (t) => <Frame><rect x="14" y="10" width="92" height="52" rx="6" fill={C.soft} /><circle cx="60" cy="36" r="11" fill={t} /><path d="m56 30 10 6-10 6Z" fill="#fff" /></Frame>,
@@ -78,6 +79,7 @@ const TINT = { content: "#5b8cff", media: "#2fbf9b", interactive: "#f5a524", act
 
 export const BLOCK_EDITOR_KITS: Record<string, BlockEditorKit> = Object.fromEntries([
   kit("heading", <Heading />, TINT.content, HeadingInspector),
+  kit("title", <AlignCenter />, TINT.content, TitleInspector),
   kit("text", <AlignLeft />, TINT.content, TextInspector),
   kit("list", <List />, TINT.content, ListInspector),
   kit("quote", <Quote />, TINT.content, QuoteInspector),

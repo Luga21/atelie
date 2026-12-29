@@ -23,6 +23,7 @@ export const revealCardsBlock: BlockDefinition<RevealCardsContent, RevealCardsSe
     },
     settings: { columns: 3, showImages: false, trackProgress: true },
   }),
+  exploration: { itemsLabel: "cards", items: ({ content }) => content.cards.map((c) => c.id) },
 };
 
 /* ------------------------------------------- Imagem com marcadores (hotspots) */
@@ -48,7 +49,7 @@ export const hotspotsBlock: BlockDefinition<HotspotsContent, HotspotsSettings> =
     settings: { markerStyle: "numbered", pulse: true, trackProgress: true },
   }),
   // Sem imagem o bloco não aparece para o aluno, então não há o que exigir.
-  exploration: { items: ({ content }) => (content.media ? content.markers.map((m) => m.id) : []) },
+  exploration: { itemsLabel: "marcadores da imagem", items: ({ content }) => (content.media ? content.markers.map((m) => m.id) : []) },
 };
 
 /* ---------------------------------------------------------- Linha do tempo */

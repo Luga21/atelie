@@ -9,7 +9,7 @@ import { useMediaUrl, type BlockViewProps } from "../../engine/context";
 import type {
   ColumnsContent, ColumnsSettings, DividerContent, DividerSettings, HeadingContent, HeadingSettings, ImageContent,
   ImageSettings, ListContent, ListSettings, QuoteContent, QuoteSettings, TextContent, TextImageContent,
-  TextImageSettings, TextSettings, VideoContent, VideoSettings,
+  TextImageSettings, TextSettings, TitleContent, TitleSettings, VideoContent, VideoSettings,
 } from "./definitions";
 
 /** Atalho: cria um setter que grava um campo do conteúdo com chave de agrupamento do histórico. */
@@ -50,7 +50,30 @@ export function HeadingView(props: BlockViewProps<HeadingContent, HeadingSetting
   );
 }
 
+/* ----------------------------------------------------- Título centralizado */
+export function TitleView(props: BlockViewProps<TitleContent, TitleSettings>) {
+  const { block, mode } = props;
+  const set = useField(props);
+  const s = block.settings;
+  return (
+    <header className={`cr-heading cr-heading--${s.size}`} style={{ textAlign: "center" }}>
+      <EditableText as={s.size} className="cr-h" value={block.content.title} editable={mode === "edit"} onChange={set("title")} placeholder="Título" />
+      {s.accentLine && <span className="cr-accent-line" style={{ marginInline: "auto" }} />}
+    </header>
+  );
+}
+
 /* ----------------------------------------------------------------- Imagem */
+/** Imagem ampliada em tela cheia; um clique em qualquer ponto fecha. */
+function ZoomedImage({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
+  return (
+    <div className="cr-lightbox" role="dialog" aria-label="Imagem ampliada" onClick={onClose}>
+      <img src={url} alt={alt} />
+      <button type="button" className="cr-lightbox-close" aria-label="Fechar">×</button>
+    </div>
+  );
+}
+
 export function ImageView(props: BlockViewProps<ImageContent, ImageSettings>) {
   const { block, mode } = props;
   const set = useField(props);
@@ -71,12 +94,7 @@ export function ImageView(props: BlockViewProps<ImageContent, ImageSettings>) {
       {(block.content.caption || mode === "edit") && (
         <EditableText as="figcaption" className="cr-caption" value={block.content.caption} editable={mode === "edit"} onChange={set("caption")} placeholder="Legenda (opcional)" />
       )}
-      {zoomed && url && (
-        <div className="cr-lightbox" role="dialog" aria-label="Imagem ampliada" onClick={() => setZoomed(false)}>
-          <img src={url} alt={block.content.alt} />
-          <button type="button" className="cr-lightbox-close" aria-label="Fechar">×</button>
-        </div>
-      )}
+      {zoomed && url && <ZoomedImage url={url} alt={block.content.alt} onClose={() => setZoomed(false)} />}
     </figure>
   );
 }
@@ -87,10 +105,21 @@ export function TextImageView(props: BlockViewProps<TextImageContent, TextImageS
   const set = useField(props);
   const s = block.settings;
   const edit = mode === "edit";
+  const [zoomed, setZoomed] = useState(false);
+  const url = useMediaUrl(block.content.media);
+  const canZoom = mode === "view" && s.zoom && !!url;
   return (
     <div className="cr-textimage" data-side={s.imageSide} data-ratio={s.imageRatio} data-valign={s.verticalAlign}>
       <div className="cr-textimage-media">
-        <MediaImage media={block.content.media} alt={block.content.alt} mode={mode} className="cr-textimage-img" onUpload={(m) => set("media")(m)} />
+        <MediaImage
+          media={block.content.media}
+          alt={block.content.alt}
+          mode={mode}
+          className={`cr-textimage-img ${canZoom ? "is-zoomable" : ""}`}
+          onUpload={(m) => set("media")(m)}
+          onClick={canZoom ? () => setZoomed(true) : undefined}
+        />
+        {zoomed && url && <ZoomedImage url={url} alt={block.content.alt} onClose={() => setZoomed(false)} />}
       </div>
       <div className="cr-textimage-body">
         {s.showTitle && <EditableText as="h3" className="cr-h" value={block.content.title} editable={edit} onChange={set("title")} placeholder="Título" />}

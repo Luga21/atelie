@@ -111,11 +111,11 @@ Cada tipo de bloco tem três partes:
 
 **Canvas e player compartilham a mesma View** (com `mode`), o que garante que o canvas seja uma representação fiel do resultado e evita duplicar componentes. Onde a edição precisa de outra estrutura, a View ramifica internamente (ex.: atividades mostram gabarito editável no canvas e o fluxo de resposta no player; flashcards mostram frente e verso lado a lado no canvas).
 
-### Catálogo atual (28 tipos)
+### Catálogo atual (29 tipos)
 
 | Categoria | Blocos (`type`) | Pasta |
 |---|---|---|
-| Conteúdo | `heading`, `text`, `list`, `quote`, `image`, `text-image`, `video`, `divider` | `library/content` |
+| Conteúdo | `heading`, `title` (só título, centralizado), `text`, `list`, `quote`, `image`, `text-image`, `video`, `divider` | `library/content` |
 | Conteúdo (mídia) | `gallery` (grade/carrossel + lightbox), `audio` (com transcrição) | `library/media` |
 | Interatividade | `accordion`, `tabs`, `flashcards`, `process` | `library/interactive` |
 | Interatividade (exploração) | `reveal-cards`, `hotspots` (imagem com marcadores arrastáveis), `timeline` | `library/explore` |
@@ -137,7 +137,7 @@ A View recebe `update(recipe, coalesceKey?)` apenas no editor.
 
 Blocos que o aluno "responde" declaram `scoring` na definição — é isso que os inclui no progresso, no `performance` e na verificação do `gate`. `maxScore` 0 significa "conta como concluída, sem nota".
 
-Blocos que o aluno só "explora" declaram `exploration.items` (ids dos itens a abrir), hoje apenas o `hotspots`. O `gate` exige todos os itens abertos, mas o bloco não entra em nota, nozes nem no `performance`. O que foi aberto é reportado pelo mesmo `ActivityReporter`, com `attempts` 0 e `passed` falso, e por isso é restaurado ao voltar à aula e no SCORM.
+Blocos que o aluno só "explora" declaram `exploration.items` (ids dos itens a abrir) e `itemsLabel` (nome deles no aviso de bloqueio): hoje, `reveal-cards` e `hotspots`. O `gate` exige todos os itens abertos, mas o bloco não entra em nota, nozes nem no `performance`. O que foi aberto é reportado pelo mesmo `ActivityReporter`, com `attempts` 0 e `passed` falso, e por isso é restaurado ao voltar à aula e no SCORM.
 
 **Etapas com desbloqueio:** a `LessonPage` renderiza os blocos só até o primeiro `gate` ainda fechado (inclusive). A aula só pode ser concluída (sentinela de fim e rodapé de navegação) depois de liberar todas as etapas. As etapas liberadas ficam em `ProgressState.unlockedGates`. As primitivas `EditableText` e `RichText` viram áreas `contentEditable` em `mode="edit"` e conteúdo estático em `mode="view"`.
 

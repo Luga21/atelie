@@ -236,7 +236,7 @@ export function GateView({ block, mode, update }: BlockViewProps<GateContent, Ga
             <EditableText as="p" className="cr-gate-msg" value={c.lockedMessage} editable placeholder="Mensagem enquanto bloqueado"
               onChange={(v) => update?.((d) => { d.content.lockedMessage = v; }, `${block.id}:msg`)} />
           )}
-          <p className="cr-edit-hint">Para o aluno, o conteúdo abaixo fica oculto até {s.requireActivities ? "concluir as atividades, explorar os marcadores de imagem acima e " : ""}clicar no botão.</p>
+          <p className="cr-edit-hint">Para o aluno, o conteúdo abaixo fica oculto até {s.requireActivities ? "concluir as atividades, explorar os cards e os marcadores de imagem acima e " : ""}clicar no botão.</p>
         </div>
         <span className="cr-gate-line" />
       </div>
@@ -258,7 +258,7 @@ export function GateView({ block, mode, update }: BlockViewProps<GateContent, Ga
           <span>{locked ? "🔒 " : ""}<InlineText value={c.label || "Continuar"} /> {!locked && "↓"}</span>
         </button>
         {locked && <p className="cr-gate-msg"><InlineText value={c.lockedMessage} /> ({pendingCount} pendente{pendingCount > 1 ? "s" : ""})</p>}
-        {unexplored.length > 0 && <p className="cr-gate-msg">Abra todos os marcadores {unexplored.length > 1 ? "das imagens" : "da imagem"} acima.</p>}
+        {unexplored.length > 0 && <p className="cr-gate-msg">Abra todos os {[...new Set(unexplored.map((u) => u.itemsLabel))].join(" e os ")} acima.</p>}
       </div>
       <span className="cr-gate-line" />
     </div>
